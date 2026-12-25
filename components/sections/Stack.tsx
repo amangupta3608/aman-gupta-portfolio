@@ -33,7 +33,7 @@ export function Stack() {
   return (
     <section id="stack" className="shell scroll-mt-24 py-24 sm:py-32">
       <SectionHeader
-        index="05"
+        index="04"
         label="STACK"
         title={
           <>

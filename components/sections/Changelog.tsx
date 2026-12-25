@@ -1,4 +1,4 @@
-import { GitCommitHorizontal, GraduationCap } from "lucide-react";
+import { ChevronDown, GitCommitHorizontal, GraduationCap } from "lucide-react";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -14,11 +14,11 @@ const typeStyle: Record<ChangelogEntry["changes"][number]["type"], string> = {
 
 export function Changelog() {
   return (
-    <section id="changelog" className="scroll-mt-24 border-t border-line bg-raised/50 py-24 sm:py-32">
+    <section id="experience" className="scroll-mt-24 border-t border-line bg-raised/50 py-24 sm:py-32">
       <div className="shell">
         <SectionHeader
           index="02"
-          label="CHANGELOG"
+          label="WORK EXPERIENCE"
           title={
             <>
               Release notes <span className="serif text-accent">for a career.</span>
@@ -67,20 +67,7 @@ export function Changelog() {
                   </div>
                 </div>
 
-                {entry.changes.length > 0 ? (
-                  <ul className="mt-7 space-y-3">
-                    {entry.changes.map((change) => (
-                      <li key={change.text} className="grid grid-cols-[3.25rem_1fr] items-baseline gap-3">
-                        <span className={cn("rounded border px-1.5 py-0.5 text-center font-mono text-[10px] uppercase", typeStyle[change.type])}>
-                          {change.type}
-                        </span>
-                        <span className={cn("text-[15px] leading-relaxed", change.highlight ? "font-medium text-fg" : "text-fg/90")}>
-                          {change.text}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                <Changes changes={entry.changes} />
 
                 <ul className="mt-6 flex flex-wrap gap-2">
                   {entry.tags.map((tag) => (
@@ -95,5 +82,48 @@ export function Changelog() {
         </ol>
       </div>
     </section>
+  );
+}
+
+type Change = ChangelogEntry["changes"][number];
+
+/** Featured changes first; the rest sit behind a native <details>, so it works without JavaScript. */
+function Changes({ changes }: { changes: Change[] }) {
+  if (changes.length === 0) return null;
+  const hasFeatured = changes.some((change) => change.featured);
+  const shown = hasFeatured ? changes.filter((change) => change.featured) : changes;
+  const more = hasFeatured ? changes.filter((change) => !change.featured) : [];
+
+  return (
+    <div className="mt-7">
+      <ChangeList changes={shown} />
+      {more.length > 0 ? (
+        <details className="group mt-4">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-line px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-line-strong hover:text-fg [&::-webkit-details-marker]:hidden">
+            <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
+            <span className="group-open:hidden">Show all {changes.length} changes</span>
+            <span className="hidden group-open:inline">Show fewer</span>
+          </summary>
+          <ChangeList changes={more} className="mt-4" />
+        </details>
+      ) : null}
+    </div>
+  );
+}
+
+function ChangeList({ changes, className }: { changes: Change[]; className?: string }) {
+  return (
+    <ul className={cn("space-y-3", className)}>
+      {changes.map((change) => (
+        <li key={change.text} className="grid grid-cols-[3.25rem_1fr] items-baseline gap-3">
+          <span className={cn("rounded border px-1.5 py-0.5 text-center font-mono text-[10px] uppercase", typeStyle[change.type])}>
+            {change.type}
+          </span>
+          <span className={cn("text-[15px] leading-relaxed", change.highlight ? "font-medium text-fg" : "text-fg/90")}>
+            {change.short ?? change.text}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

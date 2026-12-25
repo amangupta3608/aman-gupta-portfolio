@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { useThemeSwitch } from "@/components/shared/ThemeToggle";
@@ -46,6 +47,7 @@ export function Terminal() {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const { switchTheme } = useThemeSwitch();
+  const router = useRouter();
 
   const applyEffect = React.useCallback(
     (effect: Result["effect"]) => {
@@ -59,9 +61,10 @@ export function Terminal() {
         );
       }
       if (effect.type === "open") window.open(effect.href, "_blank", "noopener,noreferrer");
+      if (effect.type === "navigate") router.push(effect.href);
       if (effect.type === "theme") switchTheme(undefined, effect.value);
     },
-    [switchTheme],
+    [router, switchTheme],
   );
 
   const execute = React.useCallback(

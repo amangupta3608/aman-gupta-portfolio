@@ -1,14 +1,14 @@
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Uptime } from "@/components/shared/Uptime";
-import { education, impact, principles, profile, summary } from "@/data/portfolio";
+import { education, impact, intro, principles, profile } from "@/data/portfolio";
 
 export function Readme() {
   return (
-    <section id="readme" className="shell scroll-mt-24 py-24 sm:py-32">
+    <section id="about" className="shell scroll-mt-24 py-24 sm:py-32">
       <SectionHeader
         index="01"
-        label="README.md"
+        label="ABOUT ME"
         title={
           <>
             Infrastructure people <span className="serif text-accent">don&apos;t</span> have to think about.
@@ -18,7 +18,7 @@ export function Readme() {
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
         <Reveal className="lg:col-span-5">
-          <p className="text-xl leading-[1.6] text-fg sm:text-[22px]">{summary}</p>
+          <p className="text-xl leading-[1.6] text-fg sm:text-[22px]">{intro}</p>
 
           <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
             <div data-spotlight className="col-span-2 bg-bg p-5">

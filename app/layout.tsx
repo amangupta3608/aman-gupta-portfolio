@@ -2,6 +2,7 @@
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
+import { BootScreen } from "@/components/shared/BootScreen";
 import { CursorFX } from "@/components/shared/CursorFX";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { profile, site } from "@/data/portfolio";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
     >
@@ -72,6 +74,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <ThemeProvider>
+          <BootScreen />
           {children}
           <CursorFX />
         </ThemeProvider>

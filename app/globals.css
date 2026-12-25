@@ -307,6 +307,107 @@
   animation: spin 0.9s linear infinite;
 }
 
+/* ---------- Boot screen (components/shared/BootScreen.tsx) ----------
+   On every full page load a terminal "deploys" the site, then lifts away like a curtain.
+   Plain CSS from first paint. Timeline: command types 150–630ms, lines land at 620/860/1100/1340ms,
+   progress fills 400–1550ms, curtain lifts at 1650ms for 700ms. Under reduced motion the global
+   rule below makes each step instant: the same screen, no movement. */
+
+@property --boot-pct {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    radial-gradient(60% 50% at 50% 45%, color-mix(in oklab, var(--console-accent) 9%, transparent), transparent),
+    var(--console-bg);
+  border-bottom: 2px solid var(--console-accent);
+  animation: boot-lift 700ms cubic-bezier(0.76, 0, 0.24, 1) 1650ms forwards;
+}
+
+.boot-window {
+  width: min(100%, 36rem);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: var(--console-bg);
+  box-shadow:
+    0 0 0 1px var(--console-line),
+    0 30px 80px -20px rgb(0 0 0 / 0.6);
+  animation: boot-window 1650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.boot-cmd {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: boot-type 480ms steps(var(--chars)) 150ms forwards;
+}
+
+.boot-caret {
+  animation:
+    caret 1.05s steps(1) infinite,
+    boot-hide 1ms linear 620ms forwards;
+}
+
+.boot-line {
+  opacity: 0;
+  transform: translateY(4px);
+  animation: boot-line 260ms ease-out var(--d) forwards;
+}
+
+.boot-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: boot-progress 1150ms cubic-bezier(0.45, 0, 0.2, 1) 400ms forwards;
+}
+
+.boot-pct {
+  counter-reset: boot-pct var(--boot-pct);
+  animation: boot-count 1150ms cubic-bezier(0.45, 0, 0.2, 1) 400ms forwards;
+}
+
+.boot-pct::after {
+  content: counter(boot-pct) "%";
+}
+
+@keyframes boot-lift {
+  to { transform: translateY(-100%); visibility: hidden; }
+}
+
+@keyframes boot-window {
+  0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+  15%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes boot-type {
+  to { width: calc(var(--chars) * 1ch); }
+}
+
+@keyframes boot-hide {
+  to { visibility: hidden; }
+}
+
+@keyframes boot-line {
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes boot-progress {
+  to { transform: scaleX(1); }
+}
+
+@keyframes boot-count {
+  to { --boot-pct: 100; }
+}
+
 /* Theme switch: JS drives a clip-path reveal on the new snapshot. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -406,6 +507,61 @@
     scale: 0.8;
   }
 
+  /* Arrow: its tip sits exactly on the pointer. It's positioned with `translate`, so `scale` and
+     `rotate` (around the tip) change its look without moving the point you aim with. */
+  .cursor-arrow {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 121;
+    width: 21px;
+    height: 21px;
+    margin: -2.5px 0 0 -2.5px;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: 2.5px 2.5px;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+    transition:
+      opacity 150ms ease,
+      scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      rotate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: translate;
+  }
+
+  .cursor-arrow svg {
+    display: block;
+  }
+
+  .cursor-arrow[data-visible] {
+    opacity: 1;
+  }
+
+  /* Over links the arrow tilts toward the target while the ring fills in around the tip. */
+  .cursor-arrow[data-state="link"] {
+    rotate: -12deg;
+  }
+
+  /* On the terminal the ring becomes the block caret; in text fields the native I-beam shows. */
+  .cursor-arrow[data-state="caret"],
+  .cursor-arrow[data-state="text"] {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  .cursor-arrow[data-pressed] {
+    scale: 0.82;
+  }
+
+  /* Hide the native pointer while the custom one is showing; text fields keep their I-beam. */
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor :is(input, textarea, [contenteditable="true"]):not([data-cursor="caret"] *) {
+    cursor: text !important;
+  }
+
   .cursor-ring__label {
     position: absolute;
     left: 20px;
@@ -484,7 +640,9 @@
 
 @media print {
   body::before,
+  .boot,
   .cursor-glow,
+  .cursor-arrow,
   .cursor-ring {
     display: none;
   }

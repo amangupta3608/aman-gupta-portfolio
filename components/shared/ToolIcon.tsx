@@ -4,6 +4,9 @@ import type { CSSProperties } from "react";
 import type { IconType } from "react-icons";
 import {
   SiAnsible,
+  SiCloudflareworkers,
+  SiLighthouse,
+  SiResend,
   SiApachemaven,
   SiDatadog,
   SiDocker,
@@ -46,6 +49,10 @@ const icons: Record<string, IconType> = {
   "github actions": SiGithubactions,
   vercel: SiVercel,
   "next.js": SiNextdotjs,
+  "cloudflare workers": SiCloudflareworkers,
+  cloudflare: SiCloudflareworkers,
+  lighthouse: SiLighthouse,
+  resend: SiResend,
   ollama: SiOllama,
   shell: SiGnubash,
   maven: SiApachemaven,

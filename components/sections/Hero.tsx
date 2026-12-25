@@ -37,8 +37,8 @@ export function Hero() {
           </h1>
 
           <p className="rise mt-8 max-w-[34rem] text-[17px] leading-[1.65] text-muted sm:text-lg" style={delay(140)}>
-            I build deployment and access-management automation with GitLab CI, Linux and AWS. The latest one turned
-            a ~9-hour deployment cycle into a 30–40 minute run.
+            I automate deployments and access on GitLab CI and AWS, most recently cutting a ~9-hour deploy cycle to
+            30–40 minutes.
           </p>
 
           <div className="rise mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(200)}>
@@ -47,7 +47,7 @@ export function Hero() {
               data-magnetic
               className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[15px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg"
             >
-              Read the case studies
+              See the projects
               <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden />
             </a>
             <a

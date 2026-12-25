@@ -12,8 +12,8 @@ The site is also a small case study in delivery. It is built, gated, containeris
 | --- | --- |
 | Interactive terminal (`help`, `neofetch`, `git log`, `kubectl get skills`, `terraform plan`, …) with history and tab completion | `components/sections/Terminal.tsx`, `lib/terminal.ts` |
 | Live status bar: real edge round-trip to `/api/health`, commit SHA, branch, deploy age | `components/shared/StatusBar.tsx` |
-| Case studies with generated architecture diagrams and decision records (ADRs) | `components/sections/CaseStudies.tsx`, `components/shared/ArchitectureDiagram.tsx` |
-| "How this site ships": a replay of the real CI jobs, build info, Lighthouse budgets, security headers | `components/sections/ShipPipeline.tsx` |
+| Project cards on the home page, each opening a case study page (`/projects/<slug>`) with a generated architecture diagram and decision records (ADRs) | `components/sections/Projects.tsx`, `app/projects/[slug]/page.tsx`, `components/shared/ArchitectureDiagram.tsx` |
+| "This site" project page: a replay of the real CI jobs, build info, Lighthouse budgets, security headers | `app/projects/[slug]/page.tsx`, `components/sections/ShipPipeline.tsx` |
 | ⌘K command palette | `components/shared/CommandPalette.tsx` |
 | Printable resume generated from the same data | `app/resume/page.tsx` |
 

@@ -32,25 +32,28 @@ export const site = {
 };
 
 export const navItems = [
-  { label: "README", href: "#readme", index: "01" },
-  { label: "Changelog", href: "#changelog", index: "02" },
-  { label: "Case studies", href: "#work", index: "03" },
-  { label: "How it ships", href: "#ships", index: "04" },
-  { label: "Stack", href: "#stack", index: "05" },
-  { label: "Contact", href: "#contact", index: "06" },
+  { label: "About me", href: "#about", index: "01" },
+  { label: "Work Experience", href: "#experience", index: "02" },
+  { label: "Projects", href: "#work", index: "03" },
+  { label: "Stack", href: "#stack", index: "04" },
+  { label: "Contact", href: "#contact", index: "05" },
 ];
 
 /** Matches the Professional Summary in public/Aman_Gupta_Resume.pdf. Update both together. */
 export const summary =
   "Software Engineer with 1.5 years of experience across Java backend development and DevOps/cloud engineering. Currently at Pratiti Technologies (client: Siemens Digital Solutions), building deployment and access-management automation that reduced a ~9-hour deployment cycle to 30–40 minutes. Hands-on with Java, Spring Boot, REST APIs and PostgreSQL, plus CI/CD automation with GitLab CI, Linux, AWS and production support. Interested in DevOps/cloud and Java/backend roles in Delhi NCR and remote.";
 
-/** Real numbers from the current role, as on the resume. Shown in the README section. */
+/** The short version for the home page and the terminal. The full summary stays on /resume. */
+export const intro =
+  "Software engineer with 1.5 years across DevOps/cloud and Java backend work, now at Pratiti Technologies for Siemens Digital Solutions. Open to DevOps/cloud and Java/backend roles in Delhi NCR or remote.";
+
+/** Real numbers from the current role, as on the resume. Shown in the About me section. */
 export const impact = {
   deploy: {
     label: "Deployment cycle",
     before: "~9 h",
     after: "30–40 min",
-    note: "About 8.5 hours saved on configuration and access-management turnaround.",
+    note: "About 8.5 hours saved per cycle.",
   },
   stats: [
     { value: "40+", label: "Feature stories closed" },
@@ -99,8 +102,11 @@ export type ChangelogEntry = {
   period: string;
   current?: boolean;
   tags: string[];
-  /** highlight: shown in bold, like the lead bullet on the resume. */
-  changes: { type: "feat" | "ops" | "sec" | "fix"; text: string; highlight?: boolean }[];
+  /**
+   * text: the resume wording (used on /resume). short: the home page and terminal wording.
+   * featured: shown before "Show all". highlight: bold, like the lead bullet on the resume.
+   */
+  changes: { type: "feat" | "ops" | "sec" | "fix"; text: string; short?: string; featured?: boolean; highlight?: boolean }[];
 };
 
 export const changelog: ChangelogEntry[] = [
@@ -119,16 +125,53 @@ export const changelog: ChangelogEntry[] = [
       {
         type: "feat",
         highlight: true,
+        featured: true,
         text: "Built an automation workflow that replaced a full deployment cycle (~9 hours) with a 30–40 minute operation, cutting configuration and access-management turnaround by about 8.5 hours.",
+        short: "Replaced a ~9-hour deployment cycle with a 30–40 minute automated run.",
       },
-      { type: "sec", text: "Automated user and service-account provisioning and access configuration through GitLab CI pipeline inputs, reducing manual effort and improving consistency across environments." },
-      { type: "ops", text: "Deployed multiple tenants and enhanced deployment automation across Pre-Production, Testing and Production environments, including automatic generation of usage reports." },
-      { type: "feat", text: "Closed 40+ feature stories and resolved 20+ defects, delivering automation and platform improvements end to end." },
-      { type: "fix", text: "Troubleshot and resolved issues in live environments as part of production support, using logs, monitoring and Git history to find root causes." },
-      { type: "ops", text: "Implemented Datadog dashboards tracking onboarded and active tenants, replacing manual status checks." },
-      { type: "ops", text: "Integrated monitoring lifecycle management into teardown automation, preventing stale monitoring resources." },
-      { type: "feat", text: "Developed automated test enumeration workflows for application integrations and monitoring lifecycle operations." },
-      { type: "ops", text: "Configured environment-specific settings, synthetic test users and configuration options; improved deployment documentation with restart and shutdown procedures; maintained release branches." },
+      {
+        type: "sec",
+        featured: true,
+        text: "Automated user and service-account provisioning and access configuration through GitLab CI pipeline inputs, reducing manual effort and improving consistency across environments.",
+        short: "Automated user and service-account provisioning through GitLab CI pipeline inputs.",
+      },
+      {
+        type: "ops",
+        featured: true,
+        text: "Deployed multiple tenants and enhanced deployment automation across Pre-Production, Testing and Production environments, including automatic generation of usage reports.",
+        short: "Deployed tenants across Pre-Production, Testing and Production, with automatic usage reports.",
+      },
+      {
+        type: "feat",
+        text: "Closed 40+ feature stories and resolved 20+ defects, delivering automation and platform improvements end to end.",
+        short: "Closed 40+ feature stories and resolved 20+ defects.",
+      },
+      {
+        type: "fix",
+        text: "Troubleshot and resolved issues in live environments as part of production support, using logs, monitoring and Git history to find root causes.",
+        short: "Resolved live production issues from logs, monitoring and Git history.",
+      },
+      {
+        type: "ops",
+        featured: true,
+        text: "Implemented Datadog dashboards tracking onboarded and active tenants, replacing manual status checks.",
+        short: "Built Datadog dashboards for onboarded and active tenants.",
+      },
+      {
+        type: "ops",
+        text: "Integrated monitoring lifecycle management into teardown automation, preventing stale monitoring resources.",
+        short: "Added monitoring cleanup to teardown automation, so no stale monitors are left.",
+      },
+      {
+        type: "feat",
+        text: "Developed automated test enumeration workflows for application integrations and monitoring lifecycle operations.",
+        short: "Automated test enumeration for app integrations and monitoring.",
+      },
+      {
+        type: "ops",
+        text: "Configured environment-specific settings, synthetic test users and configuration options; improved deployment documentation with restart and shutdown procedures; maintained release branches.",
+        short: "Maintained environment config, synthetic test users, runbooks and release branches.",
+      },
     ],
   },
   {
@@ -170,7 +213,12 @@ export type CaseStudy = {
   links: { label: string; href: string }[];
   /** Entry for /resume, as on the resume PDF. Studies without one stay off /resume. */
   resume?: { title: string; stack: string[]; points: string[] };
+  /** Show this site's live CI pipeline and build info on the project page. */
+  pipeline?: true;
 };
+
+/** Each case study has its own page at /projects/<slug>; the home page shows them as cards. */
+export const projectPath = (slug: string) => `/projects/${slug}`;
 
 export const caseStudies: CaseStudy[] = [
   {
@@ -271,6 +319,59 @@ export const caseStudies: CaseStudy[] = [
     ],
     links: [{ label: "GitHub", href: profile.githubUrl }],
   },
+  {
+    slug: "this-site",
+    index: "CS-03",
+    title: "This site",
+    kicker: "CI/CD · Next.js on Cloudflare",
+    summary:
+      "This portfolio, built and run like a production service. Every push is linted, type-checked, built, held to Lighthouse budgets and smoke-tested in a container, and pushes to main deploy to Cloudflare's edge.",
+    stack: ["Next.js", "GitHub Actions", "Docker", "Cloudflare Workers", "Lighthouse"],
+    architecture: {
+      nodes: [
+        { id: "dev", label: "Developer", sub: "git push", col: 0, row: 0, tone: "edge" },
+        { id: "repo", label: "GitHub", sub: "main branch", col: 1, row: 0, tone: "data" },
+        { id: "ci", label: "GitHub Actions", sub: "lint · build · LHCI", col: 2, row: 0, tone: "core" },
+        { id: "container", label: "Container test", sub: "curl /api/health", col: 3, row: 0, tone: "core" },
+        { id: "visitor", label: "Visitor", sub: "browser", col: 0, row: 2, tone: "edge" },
+        { id: "edge", label: "Cloudflare", sub: "Workers · edge", col: 1, row: 2, tone: "edge" },
+        { id: "app", label: "Next.js", sub: "pages + API", col: 2, row: 2, tone: "core" },
+        { id: "resend", label: "Resend", sub: "contact email", col: 3, row: 2, tone: "ext" },
+      ],
+      edges: [
+        { from: "dev", to: "repo", label: "push" },
+        { from: "repo", to: "ci" },
+        { from: "ci", to: "container" },
+        { from: "repo", to: "edge", label: "deploy main" },
+        { from: "visitor", to: "edge", label: "HTTPS" },
+        { from: "edge", to: "app" },
+        { from: "app", to: "resend", label: "email" },
+      ],
+      groups: [{ label: "ci · gates every push", cols: [2, 3], rows: [0, 0] }],
+    },
+    decisions: [
+      {
+        title: "Budgets gate every push, not just a green build",
+        why: "A build can pass while the site gets slower or less accessible. Lighthouse CI fails the run if performance drops below 95, or accessibility, best practices or SEO below 100.",
+        tradeoff: "Each run takes longer, and Lighthouse scores wobble a little between runs, so a flaky failure means a re-run.",
+      },
+      {
+        title: "Security headers live in the code",
+        why: "CSP, HSTS and the rest are set in next.config.ts, so they're reviewed in pull requests and travel with the app to any host.",
+        tradeoff: "The strict CSP has to be updated whenever a new third-party script or origin is added.",
+      },
+      {
+        title: "A container smoke test, though production runs on Workers",
+        why: "Building the standalone Docker image and curling /api/health proves the app boots outside any one platform, so changing hosts is configuration, not a rewrite.",
+        tradeoff: "One more artifact to keep working that production doesn't use.",
+      },
+    ],
+    links: [
+      { label: "Source", href: profile.repoUrl },
+      { label: "ci.yml", href: `${profile.repoUrl}/blob/main/.github/workflows/ci.yml` },
+    ],
+    pipeline: true,
+  },
 ];
 
 /** The real jobs in .github/workflows/ci.yml, in run order. Keep them in sync. */
@@ -292,7 +393,7 @@ export const lighthouseBudgets = [
   { label: "SEO", min: 100 },
 ];
 
-/** Mirrors next.config.ts. Shown in the "How it ships" section. */
+/** Mirrors next.config.ts. Shown on the "This site" project page. */
 export const securityHeaders = [
   "Content-Security-Policy",
   "Strict-Transport-Security",

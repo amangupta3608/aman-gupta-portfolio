@@ -39,9 +39,12 @@ export function ArchitectureDiagram({
   nodes,
   edges,
   groups = [],
+  className = "h-auto w-full min-w-[560px]",
 }: {
   id: string;
   title: string;
+  /** Defaults to a minimum width with horizontal scroll; card previews pass a fluid size instead. */
+  className?: string;
   nodes: ArchNode[];
   edges: ArchEdge[];
   groups?: ArchGroup[];
@@ -60,7 +63,7 @@ export function ArchitectureDiagram({
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-labelledby={`${id}-title ${id}-desc`}
-      className="h-auto w-full min-w-[560px]"
+      className={className}
     >
       <title id={`${id}-title`}>{title}</title>
       <desc id={`${id}-desc`}>{description}</desc>

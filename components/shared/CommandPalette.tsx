@@ -2,11 +2,12 @@
 
 import { Command } from "cmdk";
 import { ArrowRight, Copy, FileText, Hash, Moon, SquareTerminal, Sun } from "lucide-react";
+import { useRouter } from "next/navigation";
 import * as React from "react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 import { useThemeSwitch } from "@/components/shared/ThemeToggle";
-import { caseStudies, navItems, profile } from "@/data/portfolio";
+import { caseStudies, navItems, profile, projectPath } from "@/data/portfolio";
 
 const OPEN_EVENT = "command-palette:open";
 
@@ -19,6 +20,7 @@ type Action = { id: string; label: string; hint?: string; icon: React.ReactNode;
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false);
   const { resolvedTheme, switchTheme } = useThemeSwitch();
+  const router = useRouter();
 
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -41,8 +43,13 @@ export function CommandPalette() {
     window.setTimeout(then, 60);
   };
 
+  // Scroll to a home-page section, or go to the home page first when it isn't on this page.
   const go = (selector: string) =>
-    close(() => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    close(() => {
+      const target = document.querySelector(selector);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      else router.push(`/${selector}`);
+    });
 
   const groups: { heading: string; items: Action[] }[] = [
     {
@@ -56,13 +63,13 @@ export function CommandPalette() {
       })),
     },
     {
-      heading: "Case studies",
+      heading: "Projects",
       items: caseStudies.map((study) => ({
         id: study.slug,
         label: study.title,
         hint: study.index,
         icon: <ArrowRight className="h-4 w-4" />,
-        run: go(`#${study.slug}`),
+        run: close(() => router.push(projectPath(study.slug))),
         keywords: study.stack,
       })),
     },
@@ -74,8 +81,10 @@ export function CommandPalette() {
           label: "Focus the terminal",
           icon: <SquareTerminal className="h-4 w-4" />,
           run: close(() => {
+            const input = document.querySelector<HTMLInputElement>("#top input");
+            if (!input) return router.push("/#top");
             document.querySelector("#top")?.scrollIntoView({ behavior: "smooth" });
-            document.querySelector<HTMLInputElement>("#top input")?.focus({ preventScroll: true });
+            input.focus({ preventScroll: true });
           }),
           keywords: ["shell", "cli"],
         },

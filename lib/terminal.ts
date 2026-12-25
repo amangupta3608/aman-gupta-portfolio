@@ -1,4 +1,4 @@
-import { caseStudies, changelog, dailyDrivers, principles, profile, stack, summary } from "@/data/portfolio";
+import { caseStudies, changelog, dailyDrivers, intro, principles, profile, projectPath, stack } from "@/data/portfolio";
 import { buildInfo, since } from "@/lib/build-info";
 
 export type Tone = "fg" | "muted" | "accent" | "ok" | "warn" | "err" | "info";
@@ -9,6 +9,7 @@ export type Effect =
   | { type: "clear" }
   | { type: "scroll"; target: string }
   | { type: "open"; href: string }
+  | { type: "navigate"; href: string }
   | { type: "theme"; value: "light" | "dark" };
 
 export type Result = { lines: Line[]; effect?: Effect };
@@ -22,7 +23,7 @@ const files: Record<string, () => Line[]> = {
   "README.md": () => [
     line(t("# ", "muted"), t(`${profile.name} — ${profile.role}`, "accent")),
     blank,
-    ...wrap(summary, 64).map((row) => line(row)),
+    ...wrap(intro, 64).map((row) => line(row)),
     blank,
     line(t("## How I work", "muted")),
     ...principles.map((p) => line(t("- ", "accent"), t(p.title))),
@@ -141,33 +142,31 @@ export const commands: Record<string, { summary: string; run: (args: string[]) =
         blank,
         line(t("    "), t(entry.title), t(` @ ${entry.org}`, "accent")),
         ...(entry.context ? [line(t(`    ${entry.context} · ${entry.location}`, "muted"))] : []),
-        ...entry.changes.map((change) => line(t(`    ${pad(change.type + ":", 6)}`, "ok"), t(change.text))),
+        ...entry.changes.map((change) => line(t(`    ${pad(change.type + ":", 6)}`, "ok"), t(change.short ?? change.text))),
         ...(entry.kind === "education" ? [line(t(`    ${entry.tags.join(" · ")}`, "muted"))] : []),
         blank,
       ]),
     }),
   },
   projects: {
-    summary: "List case studies",
+    summary: "List projects",
     run: () => ({
       lines: [
         ...caseStudies.map((study) =>
           line(t(pad(study.slug, 14), "accent"), t(pad(study.title, 20)), t(study.stack.slice(0, 3).join(", "), "muted")),
         ),
-        line(t(pad("this-site", 14), "accent"), t(pad("This website", 20)), t("Next.js, GitHub Actions, Docker", "muted")),
         blank,
-        line(t("Run ", "muted"), t("open <name>", "fg"), t(" to jump to one.", "muted")),
+        line(t("Run ", "muted"), t("open <name>", "fg"), t(" to read one.", "muted")),
       ],
     }),
   },
   open: {
-    summary: "Jump to a case study",
+    summary: "Open a project page",
     run: (args) => {
       const name = args[0];
-      if (name === "this-site") return { lines: [line(t("→ How this site ships", "ok"))], effect: { type: "scroll", target: "#ships" } };
       const study = caseStudies.find((item) => item.slug === name);
       if (!study) return { lines: [line(t(`open: unknown project '${name ?? ""}'. Try `, "err"), t("projects", "accent"))] };
-      return { lines: [line(t(`→ ${study.title}`, "ok"))], effect: { type: "scroll", target: `#${study.slug}` } };
+      return { lines: [line(t(`→ ${projectPath(study.slug)}`, "ok"))], effect: { type: "navigate", href: projectPath(study.slug) } };
     },
   },
   "kubectl get skills": {

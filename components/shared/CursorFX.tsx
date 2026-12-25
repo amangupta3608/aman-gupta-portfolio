@@ -3,8 +3,13 @@
 import * as React from "react";
 
 /**
- * Mouse-reactive effects: a glow that lights up the blueprint grid, a trailing cursor ring,
- * spotlight borders on [data-spotlight] cards, and [data-magnetic] buttons.
+ * Mouse-reactive effects: a custom cursor (an arrow whose tip sits exactly at the pointer, plus a trailing ring),
+ * a glow that lights up the blueprint grid, spotlight borders on [data-spotlight] cards,
+ * and [data-magnetic] buttons.
+ *
+ * The native pointer is hidden (html.has-custom-cursor) only while the custom one is on screen,
+ * so it comes back whenever the custom cursor can't be seen: before the first move, after the
+ * pointer leaves the window, and on touch.
  *
  * One pointer listener and one rAF loop drive all of it. The loop stops as soon as everything
  * has settled, so an idle page does no work. Touch screens and reduced-motion users get none of it.
@@ -47,13 +52,16 @@ export function CursorFX() {
   const enabled = useCursorFxEnabled();
   const glowRef = React.useRef<HTMLDivElement>(null);
   const ringRef = React.useRef<HTMLDivElement>(null);
+  const arrowRef = React.useRef<HTMLDivElement>(null);
   const labelRef = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
     const glow = glowRef.current;
     const ring = ringRef.current;
     const label = labelRef.current;
-    if (!enabled || !glow || !ring || !label) return;
+    const arrow = arrowRef.current;
+    if (!enabled || !glow || !ring || !label || !arrow) return;
+    const root = document.documentElement;
 
     // Line the page's .blueprint grids up with the document so the glow's grid overlays them exactly.
     const blueprints = () => Array.from(document.querySelectorAll<HTMLElement>(".blueprint"));
@@ -85,6 +93,7 @@ export function CursorFX() {
     const applyRingState = (next: RingState) => {
       if (next.state !== currentState) {
         ring.dataset.state = next.state;
+        arrow.dataset.state = next.state;
         currentState = next.state;
       }
       if (next.label !== currentLabel) {
@@ -98,10 +107,14 @@ export function CursorFX() {
     const show = (visible: boolean) => {
       if (visible) {
         ring.dataset.visible = "";
+        arrow.dataset.visible = "";
         glow.dataset.visible = "";
+        root.classList.add("has-custom-cursor");
       } else {
         delete ring.dataset.visible;
+        delete arrow.dataset.visible;
         delete glow.dataset.visible;
+        root.classList.remove("has-custom-cursor");
       }
     };
 
@@ -126,7 +139,8 @@ export function CursorFX() {
         }
       }
 
-      const ringEase = 1 - Math.exp(-dt * 30);
+      // The arrow marks the exact point, so the ring can trail a little.
+      const ringEase = 1 - Math.exp(-dt * 18);
       const glowEase = 1 - Math.exp(-dt * 9);
       ringPos.x += (pointer.x - ringPos.x) * ringEase;
       ringPos.y += (pointer.y - ringPos.y) * ringEase;
@@ -190,6 +204,8 @@ export function CursorFX() {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.target = event.target as Element | null;
+      // The arrow follows the pointer directly, not through the eased loop, so aiming feels native.
+      arrow.style.translate = `${pointer.x}px ${pointer.y}px`;
       if (!pointer.seen) {
         // First sighting: start at the cursor instead of flying in from the corner.
         pointer.seen = true;
@@ -225,8 +241,14 @@ export function CursorFX() {
       kick();
     };
     const onBlur = () => show(false);
-    const onDown = () => (ring.dataset.pressed = "");
-    const onUp = () => delete ring.dataset.pressed;
+    const onDown = () => {
+      ring.dataset.pressed = "";
+      arrow.dataset.pressed = "";
+    };
+    const onUp = () => {
+      delete ring.dataset.pressed;
+      delete arrow.dataset.pressed;
+    };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
@@ -248,6 +270,7 @@ export function CursorFX() {
       window.removeEventListener("pointerup", onUp);
       for (const el of magnets.keys()) el.style.translate = "";
       for (const el of blueprints()) el.style.backgroundPosition = "";
+      root.classList.remove("has-custom-cursor");
     };
   }, [enabled]);
 
@@ -259,6 +282,19 @@ export function CursorFX() {
       <div ref={ringRef} aria-hidden className="cursor-ring" data-state="default">
         <span className="cursor-ring__shape" />
         <span ref={labelRef} className="cursor-ring__label" />
+      </div>
+      <div ref={arrowRef} aria-hidden className="cursor-arrow" data-state="default">
+        {/* A tail-less pointer with a curved back. The tip is at (2.5, 2.5) in this 21×21 box,
+            and the CSS offsets it so the tip lands on the pointer. */}
+        <svg width="21" height="21" viewBox="0 0 21 21" fill="none">
+          <path
+            d="M2.5 2.5 18.4 8.9Q10 10 8.9 18.4Z"
+            fill="#fff"
+            stroke="var(--accent)"
+            strokeWidth="1.75"
+            strokeLinejoin="round"
+          />
+        </svg>
       </div>
     </>
   );
