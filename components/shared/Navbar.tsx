@@ -105,16 +105,18 @@ export function Navbar() {
               type="button"
               onClick={openCommandPalette}
               className="hidden h-9 items-center gap-2 rounded-full border border-line pl-3 pr-2 text-[12px] text-muted transition-colors hover:border-line-strong hover:text-fg md:inline-flex"
-              aria-label="Jump to a section or action"
               aria-keyshortcuts="Control+K Meta+K"
             >
               <Command className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden whitespace-nowrap xl:inline">Jump to</span>
+              {/* The accessible name comes from this text, so it always matches what's visible. */}
+              <span className="sr-only whitespace-nowrap xl:not-sr-only">Jump to</span>
+              <span className="sr-only"> a section or action</span>
               <span aria-hidden className="kbd">⌘K</span>
             </button>
             <ThemeToggle />
             <a
               href="#contact"
+              data-magnetic
               className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-fg px-4 text-[13px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg sm:inline-flex"
             >
               Hire me <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />

@@ -55,8 +55,8 @@ export const principles = [
     body: "Every environment change is a Terraform or Ansible diff that someone can read, question, and roll back.",
   },
   {
-    title: "Boring is a feature",
-    body: "A good release is one nobody remembers. Predictable beats clever when production is on the line.",
+    title: "Predictable beats clever",
+    body: "A good release is one nobody remembers. When production is on the line, the plain, well-worn path wins.",
   },
 ];
 

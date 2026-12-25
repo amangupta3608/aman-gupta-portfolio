@@ -11,7 +11,7 @@ import { profile } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 import { contactSchema, contactTopics, type ContactFormValues } from "@/lib/validations";
 
-type Outcome = { kind: "ok" } | { kind: "error"; message: string; fallback?: string } | null;
+type Outcome = { kind: "ok"; ticket?: string } | { kind: "error"; message: string; fallback?: string } | null;
 
 export function Contact() {
   const [outcome, setOutcome] = React.useState<Outcome>(null);
@@ -39,12 +39,12 @@ export function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string; fallback?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string; fallback?: string; ticket?: string };
       if (!response.ok) {
         setOutcome({ kind: "error", message: data.error ?? `Request failed (${response.status}).`, fallback: data.fallback });
         return;
       }
-      setOutcome({ kind: "ok" });
+      setOutcome({ kind: "ok", ticket: data.ticket });
       reset({ topic: contactTopics[0], website: "", name: "", email: "", message: "" });
     } catch {
       setOutcome({ kind: "error", message: "Network error. Please email me directly.", fallback: `mailto:${profile.email}` });
@@ -72,20 +72,21 @@ export function Contact() {
             CONTACT
           </p>
           <h2 className="display mt-5 text-[clamp(2.75rem,6vw,5.25rem)]">
-            Let&apos;s make your releases <span className="serif text-accent">boring.</span>
+            Let&apos;s make your Fridays <span className="serif text-accent">quiet.</span>
           </h2>
           <p className="mt-6 max-w-md text-[16px] leading-relaxed text-muted">
             Hiring for DevOps, platform, or cloud work? Open a ticket. It goes straight to my inbox.
           </p>
 
           <div className="mt-10 space-y-3">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg p-2 pl-4">
+            <div data-spotlight className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg p-2 pl-4">
               <a href={`mailto:${profile.email}`} className="truncate font-mono text-[14px] text-fg hover:text-accent">
                 {profile.email}
               </a>
               <button
                 type="button"
                 onClick={copyEmail}
+                data-cursor-label="copy"
                 className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-[12px] text-muted transition-colors hover:text-fg"
                 aria-label="Copy email address"
               >
@@ -94,11 +95,11 @@ export function Contact() {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[14px] text-fg transition-colors hover:border-line-strong">
+              <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" data-spotlight className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[14px] text-fg transition-colors hover:border-line-strong">
                 <span className="flex items-center gap-2.5"><FaGithub className="h-4 w-4" aria-hidden /> GitHub</span>
                 <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
               </a>
-              <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[14px] text-fg transition-colors hover:border-line-strong">
+              <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" data-spotlight className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[14px] text-fg transition-colors hover:border-line-strong">
                 <span className="flex items-center gap-2.5"><FaLinkedinIn className="h-4 w-4" aria-hidden /> LinkedIn</span>
                 <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
               </a>
@@ -107,7 +108,7 @@ export function Contact() {
         </Reveal>
 
         <Reveal delay={0.08} className="lg:col-span-6 lg:col-start-7">
-          <form onSubmit={handleSubmit(onSubmit)} noValidate className="overflow-clip rounded-2xl border border-line bg-bg shadow-[0_30px_80px_-50px_rgba(0,0,0,0.5)]">
+          <form onSubmit={handleSubmit(onSubmit)} noValidate data-spotlight className="overflow-clip rounded-2xl border border-line bg-bg shadow-[0_30px_80px_-50px_rgba(0,0,0,0.5)]">
             <div className="flex items-center justify-between border-b border-line bg-raised px-5 py-3">
               <p className="font-mono text-[12px] text-fg">New ticket</p>
               <p className="font-mono text-[11px] text-muted">POST /api/contact</p>
@@ -166,7 +167,9 @@ export function Contact() {
 
               <div className="flex flex-col-reverse gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
                 <p className="min-h-5 font-mono text-[12px]" role="status" aria-live="polite">
-                  {outcome?.kind === "ok" ? <span className="text-ok">202 Accepted · I&apos;ll get back to you soon.</span> : null}
+                  {outcome?.kind === "ok" ? <span className="text-ok">
+                      202 Accepted · {outcome.ticket ? `ticket ${outcome.ticket} opened.` : "ticket opened."} I&apos;ll reply by email.
+                    </span> : null}
                   {outcome?.kind === "error" ? (
                     <span className="text-warn">
                       {outcome.message}{" "}
@@ -181,6 +184,7 @@ export function Contact() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
+                  data-magnetic
                   className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[14px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg disabled:opacity-60"
                 >
                   {isSubmitting ? <LoaderCircle className="spin h-4 w-4" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}

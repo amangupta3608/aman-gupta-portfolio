@@ -21,13 +21,13 @@ export function Readme() {
           <p className="text-xl leading-[1.6] text-fg sm:text-[22px]">{summary}</p>
 
           <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
-            <div className="bg-bg p-5">
+            <div data-spotlight className="bg-bg p-5">
               <dt className="eyebrow">Uptime in DevOps</dt>
               <dd className="mt-2 font-mono text-2xl tabular-nums text-fg">
                 <Uptime since={profile.careerStart} />
               </dd>
             </div>
-            <div className="bg-bg p-5">
+            <div data-spotlight className="bg-bg p-5">
               <dt className="eyebrow">B.Tech CGPA</dt>
               <dd className="mt-2 font-mono text-2xl tabular-nums text-fg">{education.cgpa}</dd>
             </div>

@@ -195,7 +195,7 @@ export function Terminal() {
   return (
     <div className="relative">
       <div aria-hidden className="absolute -inset-px rounded-[14px] bg-gradient-to-b from-white/15 via-white/5 to-transparent" />
-      <div className="relative overflow-clip rounded-xl bg-console shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-console-line">
+      <div data-cursor="caret" data-spotlight className="relative overflow-clip rounded-xl bg-console shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-console-line">
         <div className="flex items-center justify-between border-b border-console-line bg-console-raised px-4 py-2.5">
           <div className="flex items-center gap-1.5" aria-hidden>
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -283,6 +283,7 @@ export function Terminal() {
               type="button"
               disabled={busy}
               onClick={() => typeAndRun(command)}
+              data-cursor-label="run"
               className="rounded-md border border-console-line px-2 py-1 font-mono text-[11px] text-console-fg/85 transition-colors hover:border-console-accent/60 hover:text-console-accent disabled:opacity-40"
             >
               {command}

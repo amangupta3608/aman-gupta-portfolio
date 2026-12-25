@@ -69,7 +69,7 @@ function CaseStudyBlock({ study }: { study: CaseStudy }) {
           </div>
         </div>
 
-        <figure className="min-w-0 overflow-clip rounded-xl bg-console ring-1 ring-console-line lg:col-span-8">
+        <figure data-spotlight className="min-w-0 overflow-clip rounded-xl bg-console ring-1 ring-console-line lg:col-span-8">
           <figcaption className="flex items-center justify-between border-b border-console-line bg-console-raised px-4 py-2.5 font-mono text-[11px] text-console-muted">
             <span>{study.slug}/architecture.svg</span>
             <span className="flex items-center gap-3" aria-hidden>
@@ -92,7 +92,7 @@ function CaseStudyBlock({ study }: { study: CaseStudy }) {
 
       <Reveal className="mt-10 grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3">
         {study.decisions.map((decision, index) => (
-          <div key={decision.title} className="flex flex-col bg-bg p-6">
+          <div key={decision.title} data-spotlight className="flex flex-col bg-bg p-6">
             <p className="font-mono text-[11px] text-accent">ADR-{String(index + 1).padStart(3, "0")}</p>
             <h4 className="mt-3 text-lg font-medium leading-snug tracking-tight text-fg">{decision.title}</h4>
             <dl className="mt-4 space-y-3 text-[14px] leading-relaxed">

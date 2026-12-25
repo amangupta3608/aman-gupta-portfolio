@@ -2,6 +2,7 @@
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
+import { CursorFX } from "@/components/shared/CursorFX";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { profile, site } from "@/data/portfolio";
 
@@ -70,7 +71,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <CursorFX />
+        </ThemeProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
       </body>
     </html>

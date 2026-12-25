@@ -88,7 +88,7 @@ export function ShipPipeline() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <Reveal className="min-w-0 lg:col-span-7">
-            <div ref={panelRef} className="overflow-clip rounded-xl bg-console ring-1 ring-console-line">
+            <div ref={panelRef} data-spotlight className="overflow-clip rounded-xl bg-console ring-1 ring-console-line">
               <div className="flex items-center justify-between gap-4 border-b border-console-line bg-console-raised px-4 py-3">
                 <div className="flex min-w-0 items-center gap-2.5 font-mono text-[12px] text-console-fg">
                   <SiGithubactions className="h-4 w-4 shrink-0 text-console-info" aria-hidden />
@@ -97,6 +97,7 @@ export function ShipPipeline() {
                 <button
                   type="button"
                   onClick={replay}
+                  data-cursor-label="replay"
                   disabled={!done}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-console-line px-2 py-1 font-mono text-[11px] text-console-muted transition-colors hover:text-console-fg disabled:opacity-40"
                 >
@@ -134,7 +135,7 @@ export function ShipPipeline() {
               <BuildCard />
             </Reveal>
             <Reveal delay={0.1} className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <div className="rounded-xl border border-line bg-bg p-5">
+              <div data-spotlight className="rounded-xl border border-line bg-bg p-5">
                 <p className="eyebrow">Lighthouse budgets</p>
                 <ul className="mt-4 space-y-3">
                   {lighthouseBudgets.map((budget) => (
@@ -151,7 +152,7 @@ export function ShipPipeline() {
                 </ul>
                 <p className="mt-4 text-[12px] leading-relaxed text-muted">The build fails if a score drops below its budget.</p>
               </div>
-              <div className="rounded-xl border border-line bg-bg p-5">
+              <div data-spotlight className="rounded-xl border border-line bg-bg p-5">
                 <p className="eyebrow flex items-center gap-2">
                   <ShieldCheck className="h-3.5 w-3.5 text-ok" aria-hidden /> Response headers
                 </p>
@@ -217,7 +218,7 @@ function BuildCard() {
   ];
 
   return (
-    <div className="overflow-hidden rounded-xl bg-console ring-1 ring-console-line">
+    <div data-spotlight className="overflow-hidden rounded-xl bg-console ring-1 ring-console-line">
       <div className="border-b border-console-line bg-console-raised px-4 py-3 font-mono text-[12px] text-console-fg">$ cat /api/health</div>
       <dl className="space-y-2.5 p-4 font-mono text-[12.5px]">
         {rows.map((row) => (

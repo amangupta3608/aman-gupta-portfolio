@@ -69,7 +69,7 @@ export function StatusBar({ className }: { className?: string }) {
   return (
     <div className={cn("border-b border-line bg-raised/70", className)}>
       <div className="shell flex h-8 items-center justify-between gap-6 font-mono text-[11px] text-muted">
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-4 whitespace-nowrap">
           <span className="inline-flex items-center gap-2" role="status" aria-live="polite">
             <span
               aria-hidden
@@ -85,7 +85,7 @@ export function StatusBar({ className }: { className?: string }) {
           </span>
         </div>
 
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-4 whitespace-nowrap md:flex">
           <span>
             build{" "}
             {buildInfo.commitUrl ? (
@@ -96,7 +96,7 @@ export function StatusBar({ className }: { className?: string }) {
               <span className="text-fg/90">{buildInfo.shortSha}</span>
             )}
           </span>
-          <span>
+          <span className="hidden lg:inline">
             on <span className="text-fg/90">{buildInfo.branch}</span>
           </span>
           <span suppressHydrationWarning>deployed {mounted ? relativeTime(buildInfo.builtAt) : "—"}</span>

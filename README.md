@@ -69,10 +69,10 @@ The image is a multi-stage build around Next.js standalone output. It runs as a 
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `RESEND_API_KEY` | for the contact form | Resend API key |
-| `RESEND_FROM_EMAIL` | for the contact form | Verified sender, e.g. `Portfolio <hello@yourdomain.com>` |
-| `CONTACT_TO_EMAIL` | no | Inbox for messages (defaults to the profile email) |
+| `RESEND_FROM_EMAIL` | no | Sender. Defaults to Resend's shared `onboarding@resend.dev`, which only delivers to the Resend account's own email; set a verified-domain sender to deliver anywhere |
+| `CONTACT_TO_EMAIL` | no | Inbox for tickets (defaults to the profile email) |
 
-Without the Resend variables, the form returns `503` and the UI falls back to a `mailto:` link.
+Copy [`.env.example`](.env.example) to `.env.local` for local runs, or pass the variables with `docker run -e`. Each message gets a ticket ID (`AG-XXXXXX`) in the subject, and replying to the email answers the sender. Without `RESEND_API_KEY`, the form returns `503` and the UI falls back to a `mailto:` link.
 
 ## Security
 

@@ -27,8 +27,12 @@ export function Hero() {
             <span className="eyebrow">{profile.location}</span>
           </div>
 
-          <h1 className="display rise mt-7 text-[clamp(3.4rem,8.6vw,7.6rem)]" style={delay(60)}>
-            I make shipping
+          {/* Two lines. "I make shipping" is ~6.8em wide, so the size tracks the column to keep it on one line. */}
+          <h1
+            className="display rise mt-7 text-[clamp(2.4rem,12.4vw,6rem)] lg:text-[clamp(4rem,6.6vw,5.5rem)]"
+            style={delay(60)}
+          >
+            I make shipping{" "}
             <br />
             feel <span className="serif text-[1.08em] text-accent">boring.</span>
           </h1>
@@ -41,6 +45,7 @@ export function Hero() {
           <div className="rise mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(200)}>
             <a
               href="#work"
+              data-magnetic
               className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[15px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg"
             >
               Read the case studies
@@ -48,6 +53,8 @@ export function Hero() {
             </a>
             <Link
               href="/resume"
+              data-magnetic
+              data-cursor-label="open"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-[15px] font-medium text-fg transition-colors hover:border-fg"
             >
               <FileText className="h-4 w-4" aria-hidden /> Resume
@@ -63,15 +70,15 @@ export function Hero() {
           </div>
 
           <dl className="rise mt-12 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3" style={delay(260)}>
-            <div className="bg-bg p-4">
+            <div data-spotlight className="bg-bg p-4">
               <dt className="eyebrow">Now</dt>
               <dd className="mt-1.5 text-sm text-fg">{current.org}</dd>
             </div>
-            <div className="bg-bg p-4">
+            <div data-spotlight className="bg-bg p-4">
               <dt className="eyebrow">Client</dt>
               <dd className="mt-1.5 text-sm text-fg">{current.context?.replace("Client: ", "")}</dd>
             </div>
-            <div className="col-span-2 bg-bg p-4 sm:col-span-1">
+            <div data-spotlight className="col-span-2 bg-bg p-4 sm:col-span-1">
               <dt className="eyebrow">Focus</dt>
               <dd className="mt-1.5 text-sm text-fg">IaC · CI/CD · Secrets</dd>
             </div>

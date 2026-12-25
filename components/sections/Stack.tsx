@@ -52,6 +52,7 @@ export function Stack() {
               type="button"
               aria-pressed={filter === item.id}
               onClick={() => setFilter(item.id)}
+              data-cursor-label="filter"
               className={cn(
                 "inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[13px] transition-colors",
                 filter === item.id ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-strong hover:text-fg",
@@ -63,7 +64,7 @@ export function Stack() {
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-line">
+        <div data-spotlight className="overflow-hidden rounded-xl border border-line">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">Tools, their category, and where they have been used</caption>
             <thead className="bg-raised">
