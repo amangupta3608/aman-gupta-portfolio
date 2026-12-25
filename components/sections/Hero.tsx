@@ -1,85 +1,122 @@
-﻿"use client";
+"use client";
 
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowDownRight, ArrowRight, Download, Mail, MapPin } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { TerminalCard } from "@/components/shared/TerminalCard";
-import { TypewriterText } from "@/components/shared/TypewriterText";
-import { heroWords, profile, socialLinks } from "@/data/portfolio";
+import { profile, socialLinks } from "@/data/portfolio";
 
 export function Hero() {
   const prefersReducedMotion = useReducedMotion() ?? false;
+  const heroRef = React.useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -42]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.25]);
+  const terminalY = useTransform(scrollYProgress, [0, 1], [0, 28]);
 
   return (
-    <section id="top" className="relative flex min-h-[calc(100vh-72px)] items-center overflow-hidden px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl" />
-        <div className="absolute right-0 top-20 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
-        <div className="absolute bottom-0 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-emerald-400/10 blur-3xl" />
+    <section
+      ref={heroRef}
+      id="top"
+      className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute right-[8%] top-[3%] hidden select-none font-serif text-[24rem] leading-none text-accent/[0.055] lg:block">
+        01
       </div>
 
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 sm:gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl"
+          transition={{ duration: 0.55 }}
+          className="relative z-10 max-w-4xl"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-medium uppercase tracking-[0.22em] text-cyan-200">
-            DevOps & Cloud Engineer
-          </span>
-          <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-slate-300">
-            <MapPin className="h-4 w-4 text-cyan-300" aria-hidden="true" />
-            {profile.location}
-          </p>
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-white sm:mt-6 sm:text-5xl lg:text-7xl">
-            <span className="block">Hi, I&apos;m {profile.name}</span>
-            <span className="mt-3 block text-gradient"> <TypewriterText words={heroWords} className="inline-block" /> </span>
-          </h1>
+          <motion.div style={prefersReducedMotion ? undefined : { y: contentY, opacity: contentOpacity }}>
+            <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted sm:text-xs">
+              <span className="inline-flex items-center gap-2 text-accent">
+                <span className="h-2 w-2 rounded-full bg-accent" />
+                Field journal / 2026
+              </span>
+              <span aria-hidden="true" className="text-muted/60">/</span>
+              <span>DevOps &amp; cloud engineering</span>
+              <span aria-hidden="true" className="text-muted/60">/</span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                {profile.location}
+              </span>
+            </div>
 
-          <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:mt-6 sm:text-lg sm:leading-8">
-            Building reliable infrastructure, automation pipelines, and secure cloud delivery systems that keep software moving with confidence.
-          </p>
+            <h1 className="hero-title max-w-5xl">
+              I make
+              <br />
+              shipping feel
+              <br />
+              <span className="text-accent italic">boring.</span>
+            </h1>
 
-          <div className="mt-7 flex flex-col items-stretch gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-            <Button asChild size="lg" className="group w-full sm:w-auto">
-              <a href="#projects">
-                View Projects <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            <p className="mt-8 max-w-xl border-l border-accent/50 pl-5 text-base leading-7 text-muted sm:mt-9 sm:text-lg sm:leading-8">
+              I build the automation and cloud foundations that help software teams release with confidence.
+              Reliable infrastructure should feel less like a fire drill and more like a habit.
+            </p>
+
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <a
+                href="#projects"
+                className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-accent-foreground shadow-md shadow-ink/10 transition-all hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto"
+              >
+                Explore selected work
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
-            </Button>
-            <Button variant="secondary" asChild size="lg" className="group w-full sm:w-auto">
-              <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" download>
-                <Download className="h-4 w-4" /> Download Resume
+              <Button variant="secondary" asChild size="lg" className="w-full sm:w-auto">
+                <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" download>
+                  <Download className="h-4 w-4" /> Resume
+                </a>
+              </Button>
+              <a
+                href="#pipeline"
+                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-accent"
+              >
+                Try the pipeline
+                <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
               </a>
-            </Button>
-            <Button variant="secondary" asChild size="lg" className="w-full sm:w-auto">
-              <a href="#contact">Contact Me</a>
-            </Button>
-          </div>
+            </div>
 
-          <div className="mt-8 flex items-center gap-3 text-slate-300">
-            <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="rounded-full border border-white/10 bg-white/5 p-3 transition-transform hover:-translate-y-1 hover:border-cyan-400/40 hover:text-cyan-300">
-              <FaGithub className="h-4 w-4" />
-            </a>
-            <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="rounded-full border border-white/10 bg-white/5 p-3 transition-transform hover:-translate-y-1 hover:border-cyan-400/40 hover:text-cyan-300">
-              <FaLinkedinIn className="h-4 w-4" />
-            </a>
-            <a href={socialLinks.email} aria-label="Email" className="rounded-full border border-white/10 bg-white/5 p-3 transition-transform hover:-translate-y-1 hover:border-cyan-400/40 hover:text-cyan-300">
-              <Mail className="h-4 w-4" />
-            </a>
-          </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+              <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="rounded-full border border-line bg-paper p-2.5 text-muted transition-colors hover:border-accent/50 hover:text-accent">
+                <FaGithub className="h-4 w-4" />
+              </a>
+              <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="rounded-full border border-line bg-paper p-2.5 text-muted transition-colors hover:border-accent/50 hover:text-accent">
+                <FaLinkedinIn className="h-4 w-4" />
+              </a>
+              <a href={socialLinks.email} aria-label="Email" className="rounded-full border border-line bg-paper p-2.5 text-muted transition-colors hover:border-accent/50 hover:text-accent">
+                <Mail className="h-4 w-4" />
+              </a>
+              <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted sm:text-xs">
+                Terraform <span className="text-accent/60">/</span> Ansible <span className="text-accent/60">/</span> AWS
+              </span>
+            </div>
+          </motion.div>
         </motion.div>
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, x: 30 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
           animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="relative w-full min-w-0"
+          transition={{ duration: 0.55, delay: 0.12 }}
+          className="relative z-10 w-full min-w-0 lg:pt-14"
+          style={prefersReducedMotion ? undefined : { y: terminalY }}
         >
-          <div className="absolute inset-0 -z-10 rounded-[2rem] bg-gradient-to-br from-indigo-500/20 via-cyan-400/10 to-emerald-500/10 blur-3xl" />
+          <div aria-hidden="true" className="absolute -inset-4 border border-accent/20" />
+          <div className="relative mb-3 flex items-center justify-between border-b border-line pb-3 font-mono text-[10px] uppercase tracking-[0.17em] text-muted sm:text-xs">
+            <span>Notebook / 001</span>
+            <span>Automation in practice</span>
+          </div>
           <TerminalCard />
+          <p className="mt-3 text-right font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+            Example output · not connected to a live system
+          </p>
         </motion.div>
       </div>
     </section>

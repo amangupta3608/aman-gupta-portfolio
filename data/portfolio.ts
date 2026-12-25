@@ -126,11 +126,24 @@ export const projects = [
     title: "Task Forge",
     subtitle: "Microservices Application",
     stack: ["Java", "Spring Boot", "PostgreSQL", "JWT"],
-    description: [
-      "Microservices-based project management platform with modular backend services communicating through REST APIs.",
-      "JWT authentication and role-based access control (RBAC) for secure access across services.",
-      "Service separation, API-based communication, and scalable database design for maintainability.",
-      "Structured for independent service deployment and environment-based configuration, following cloud-native delivery concepts.",
+    flow: ["REST APIs", "JWT + RBAC", "Modular services", "PostgreSQL"],
+    story: [
+      {
+        label: "System shape",
+        detail: "A microservices-based project management platform, with modular backend services communicating through REST APIs.",
+      },
+      {
+        label: "Access control",
+        detail: "JWT authentication and role-based access control (RBAC) provide secure access across services.",
+      },
+      {
+        label: "Service boundaries",
+        detail: "Service separation, API-based communication, and database design support maintainability.",
+      },
+      {
+        label: "Delivery model",
+        detail: "Independent service deployment and environment-based configuration follow cloud-native delivery concepts.",
+      },
     ],
     repoUrl: "https://github.com/amangupta3608",
     demoUrl: undefined,
@@ -139,9 +152,16 @@ export const projects = [
     title: "Local RAG Chatbot System",
     subtitle: "Python, FastAPI, Ollama, FAISS",
     stack: ["Python", "FastAPI", "Ollama", "FAISS"],
-    description: [
-      "Locally hosted RAG system using Ollama and FAISS for contextual document retrieval and LLM-based response generation.",
-      "FastAPI services connecting document retrieval, embeddings, and local LLM inference, with a documentation frontend.",
+    flow: ["Documents", "FastAPI", "FAISS", "Ollama"],
+    story: [
+      {
+        label: "Local-first retrieval",
+        detail: "A locally hosted RAG system uses Ollama and FAISS for contextual document retrieval and LLM-based response generation.",
+      },
+      {
+        label: "Service boundaries",
+        detail: "FastAPI connects document retrieval, embeddings, and local LLM inference, with a documentation frontend.",
+      },
     ],
     repoUrl: "https://github.com/amangupta3608",
     demoUrl: undefined,

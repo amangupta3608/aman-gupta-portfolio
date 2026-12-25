@@ -59,64 +59,64 @@ export function Contact() {
   return (
     <section id="contact" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <div className="mb-8 max-w-3xl sm:mb-10">
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.24em] text-cyan-300">Contact</p>
+        <p className="mb-3 text-sm font-medium uppercase tracking-[0.24em] text-accent">Contact / open invitation</p>
         <h2 className="section-heading">Let&apos;s build robust delivery systems together</h2>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[0.7fr_1.3fr]">
-        <Card className="rounded-3xl p-5 sm:p-6">
-          <h3 className="text-xl font-semibold text-white">Reach out</h3>
-          <div className="mt-6 space-y-4 text-slate-300">
-            <a href={socialLinks.email} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 transition-colors hover:border-cyan-400/30 hover:text-cyan-300">
+        <Card className="rounded-lg p-5 sm:p-6">
+          <h3 className="text-xl font-semibold text-ink">Reach out</h3>
+          <div className="mt-6 space-y-4 text-muted">
+            <a href={socialLinks.email} className="flex items-center gap-3 rounded-md border border-line bg-paper-alt p-3 transition-colors hover:border-accent/40 hover:text-accent">
               <Mail className="h-4 w-4" />
               {profile.email}
             </a>
-            <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 transition-colors hover:border-cyan-400/30 hover:text-cyan-300">
+            <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-md border border-line bg-paper-alt p-3 transition-colors hover:border-accent/40 hover:text-accent">
               <FaGithub className="h-4 w-4" />
               GitHub
             </a>
-            <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 transition-colors hover:border-cyan-400/30 hover:text-cyan-300">
+            <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-md border border-line bg-paper-alt p-3 transition-colors hover:border-accent/40 hover:text-accent">
               <FaLinkedinIn className="h-4 w-4" />
               LinkedIn
             </a>
           </div>
         </Card>
 
-        <Card className="rounded-3xl p-5 sm:p-6">
+        <Card className="rounded-lg p-5 sm:p-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
-              <label htmlFor="name" className="mb-2 block text-sm font-medium text-slate-200">Name</label>
+              <label htmlFor="name" className="mb-2 block text-sm font-medium text-ink">Name</label>
               <input
                 id="name"
                 {...register("name")}
-                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400/60"
+                className="w-full rounded-md border border-line bg-background px-4 py-3 text-ink outline-none transition placeholder:text-muted/70 focus:border-accent"
                 placeholder="Your name"
               />
-              {errors.name && <p className="mt-2 text-sm text-rose-300">{errors.name.message}</p>}
+              {errors.name && <p className="mt-2 text-sm text-red-800">{errors.name.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-200">Email</label>
+              <label htmlFor="email" className="mb-2 block text-sm font-medium text-ink">Email</label>
               <input
                 id="email"
                 type="email"
                 {...register("email")}
-                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400/60"
+                className="w-full rounded-md border border-line bg-background px-4 py-3 text-ink outline-none transition placeholder:text-muted/70 focus:border-accent"
                 placeholder="name@example.com"
               />
-              {errors.email && <p className="mt-2 text-sm text-rose-300">{errors.email.message}</p>}
+              {errors.email && <p className="mt-2 text-sm text-red-800">{errors.email.message}</p>}
             </div>
 
             <div>
-              <label htmlFor="message" className="mb-2 block text-sm font-medium text-slate-200">Message</label>
+              <label htmlFor="message" className="mb-2 block text-sm font-medium text-ink">Message</label>
               <textarea
                 id="message"
                 rows={5}
                 {...register("message")}
-                className="w-full rounded-2xl border border-white/10 bg-slate-950/70 px-4 py-3 text-slate-100 outline-none transition focus:border-cyan-400/60"
+                className="w-full rounded-md border border-line bg-background px-4 py-3 text-ink outline-none transition placeholder:text-muted/70 focus:border-accent"
                 placeholder="Tell me about the deployment, automation, or infrastructure challenge you need help with."
               />
-              {errors.message && <p className="mt-2 text-sm text-rose-300">{errors.message.message}</p>}
+              {errors.message && <p className="mt-2 text-sm text-red-800">{errors.message.message}</p>}
             </div>
 
             <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
@@ -128,7 +128,7 @@ export function Contact() {
       </div>
 
       {toast && (
-        <div aria-live="polite" className="mt-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <div aria-live="polite" className="mt-6 rounded-md border border-sage-500/30 bg-sage-100 px-4 py-3 text-sm text-pine-900">
           {toast}
         </div>
       )}

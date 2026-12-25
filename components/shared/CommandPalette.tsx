@@ -80,23 +80,23 @@ export function CommandPalette() {
       open={open}
       onOpenChange={setOpen}
       label="Command palette"
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-slate-950/70 p-4 pt-20 backdrop-blur-md"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-ink/55 p-4 pt-20 backdrop-blur-md"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-slate-950/90 shadow-2xl shadow-indigo-950/40">
+      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-paper shadow-2xl shadow-ink/20">
         <Command.Input
           placeholder="Search sections or actions..."
-          className="w-full border-b border-white/10 bg-transparent px-4 py-3 text-sm text-white outline-none placeholder:text-slate-400"
+          className="w-full border-b border-line bg-transparent px-4 py-3 text-sm text-ink outline-none placeholder:text-muted"
         />
         <Command.List className="max-h-[60vh] overflow-y-auto p-2">
-          <Command.Empty className="px-3 py-5 text-sm text-slate-400">No results found.</Command.Empty>
+          <Command.Empty className="px-3 py-5 text-sm text-muted">No results found.</Command.Empty>
           {items.map((item) => (
             <Command.Item
               key={item.id}
               value={item.label}
               onSelect={item.action}
-              className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-200 aria-selected:bg-white/5 aria-selected:text-white"
+              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink aria-selected:bg-paper-alt aria-selected:text-ink"
             >
-              <span className="text-cyan-300">{item.icon}</span>
+              <span className="text-accent">{item.icon}</span>
               {item.label}
             </Command.Item>
           ))}

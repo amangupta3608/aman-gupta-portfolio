@@ -21,17 +21,17 @@ export function Skills() {
   return (
     <section id="skills" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
       <div className="mb-8 max-w-3xl sm:mb-10">
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.24em] text-cyan-300">Skills</p>
+        <p className="mb-3 text-sm font-medium uppercase tracking-[0.24em] text-accent">Skills / toolkit</p>
         <h2 className="section-heading">Tools, platforms, and workflows I deliver with</h2>
       </div>
 
       <Tabs.Root defaultValue={skillCategories[0].title} className="space-y-6">
-        <Tabs.List className="flex max-w-full flex-wrap gap-2 rounded-2xl border border-white/10 bg-slate-950/40 p-2">
+        <Tabs.List className="flex max-w-full flex-wrap gap-2 rounded-lg border border-line bg-paper p-2">
           {skillCategories.map((category) => (
             <Tabs.Trigger
               key={category.title}
               value={category.title}
-              className="rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-300 transition-all sm:px-4 sm:text-sm data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-500 data-[state=active]:to-cyan-400 data-[state=active]:text-white"
+              className="rounded-md px-3 py-2 text-left text-xs font-medium text-muted transition-all hover:bg-paper-alt hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-4 sm:text-sm data-[state=active]:bg-pine-800 data-[state=active]:text-paper"
             >
               {category.title}
             </Tabs.Trigger>
@@ -42,7 +42,7 @@ export function Skills() {
           const Icon = iconMap[category.title as keyof typeof iconMap] ?? CloudCog;
           return (
             <Tabs.Content key={category.title} value={category.title} className="space-y-4">
-              <div className="flex items-center gap-3 text-cyan-300">
+              <div className="flex items-center gap-3 text-accent">
                 <Icon className="h-5 w-5" />
                 <span className="text-sm uppercase tracking-[0.26em]">{category.title}</span>
               </div>
@@ -56,7 +56,7 @@ export function Skills() {
                     transition={{ duration: 0.25, delay: index * 0.04 }}
                   >
                     <span className="skill-chip">
-                      <span className="h-2 w-2 rounded-full bg-gradient-to-r from-indigo-400 to-cyan-400" />
+                      <span className="h-2 w-2 rounded-full bg-accent" />
                       {skill}
                     </span>
                   </motion.div>
