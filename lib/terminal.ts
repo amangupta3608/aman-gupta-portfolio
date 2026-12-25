@@ -230,8 +230,8 @@ export const commands: Record<string, { summary: string; run: (args: string[]) =
     run: () => ({ lines: contactLines() }),
   },
   resume: {
-    summary: "Open the printable resume",
-    run: () => ({ lines: [line(t("→ /resume", "ok"))], effect: { type: "open", href: "/resume" } }),
+    summary: "Open my resume (PDF)",
+    run: () => ({ lines: [line(t(`→ ${profile.resumeUrl}`, "ok"))], effect: { type: "open", href: profile.resumeUrl } }),
   },
   theme: {
     summary: "theme light | dark",

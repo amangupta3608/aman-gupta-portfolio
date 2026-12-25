@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/amangupta3608/aman-gupta-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/amangupta3608/aman-gupta-portfolio/actions/workflows/ci.yml)
 
-Portfolio of **Aman Gupta**, DevOps & Cloud Engineer. Live at **https://aman-gupta-portfolio.vercel.app**.
+Portfolio of **Aman Gupta**, DevOps & Cloud Engineer. Live at **https://aman-gupta-portfolio.amangupta0213.workers.dev**.
 
 The site is also a small case study in delivery. It is built, gated, containerised and deployed the way a production service should be, and it shows its own build metadata and health on the page.
 
@@ -26,10 +26,10 @@ flowchart LR
   dev[git push] --> gha[GitHub Actions<br/>lint · typecheck · build]
   gha --> lh[Lighthouse CI<br/>budgets]
   gha --> docker[Docker build<br/>+ /api/health smoke test]
-  dev --> vercel[Vercel build]
-  vercel --> edge[Edge CDN<br/>static HTML + security headers]
+  dev --> cf[Cloudflare Workers Builds]
+  cf --> edge[Cloudflare edge<br/>Worker + static assets + security headers]
   edge --> visitor((Visitor))
-  visitor -- POST /api/contact --> fn[Serverless function] --> resend[Resend]
+  visitor -- POST /api/contact --> fn[Worker route] --> resend[Resend]
 ```
 
 - **Next.js 16** (App Router, Turbopack), **React 19.3**, **Tailwind CSS 4**, **Motion 15**, TypeScript 6.
@@ -44,7 +44,7 @@ flowchart LR
 2. **lighthouse**: Lighthouse CI against the production build. It fails if performance drops below 95, or accessibility, best practices or SEO drop below 100 (`lighthouserc.json`).
 3. **container**: builds the Docker image, runs it, and checks that `/api/health` reports the right commit and that the CSP header is present.
 
-Deployment goes through Vercel's Git integration: `main` → production, PRs → preview URLs. Dependabot keeps npm packages, Actions and the base image current.
+Deployment goes through Cloudflare Workers Builds: every push to `main` is built and deployed to Cloudflare Workers. The build reads `WORKERS_CI_COMMIT_SHA` and `WORKERS_CI_BRANCH`, so the live status bar and `/api/health` show the deployed commit. Dependabot keeps npm packages, Actions and the base image current.
 
 ## Run it
 
@@ -72,7 +72,7 @@ The image is a multi-stage build around Next.js standalone output. It runs as a 
 | `RESEND_FROM_EMAIL` | no | Sender. Defaults to Resend's shared `onboarding@resend.dev`, which only delivers to the Resend account's own email; set a verified-domain sender to deliver anywhere |
 | `CONTACT_TO_EMAIL` | no | Inbox for tickets (defaults to the profile email) |
 
-Copy [`.env.example`](.env.example) to `.env.local` for local runs, or pass the variables with `docker run -e`. Each message gets a ticket ID (`AG-XXXXXX`) in the subject, and replying to the email answers the sender. Without `RESEND_API_KEY`, the form returns `503` and the UI falls back to a `mailto:` link.
+Copy [`.env.example`](.env.example) to `.env.local` for local runs, or pass the variables with `docker run -e`. On Cloudflare, add them to the Worker under **Settings → Variables and Secrets** (make `RESEND_API_KEY` a secret) and redeploy. Each message gets a ticket ID (`AG-XXXXXX`) in the subject, and replying to the email answers the sender. Without `RESEND_API_KEY`, the form returns `503` and the UI falls back to a `mailto:` link.
 
 ## Security
 

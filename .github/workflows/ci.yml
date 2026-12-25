@@ -92,13 +92,23 @@ jobs:
         run: docker build --build-arg GIT_SHA=${{ github.sha }} --build-arg GIT_BRANCH=${{ github.ref_name }} -t portfolio:${{ github.sha }} .
 
       - name: Smoke test /api/health
+        shell: bash
         run: |
-          docker run -d --rm --name portfolio -p 3000:3000 portfolio:${{ github.sha }}
+          docker run -d --name portfolio -p 3000:3000 portfolio:${{ github.sha }}
+          # Wait for the server: retry until curl itself succeeds (no pipe, so its exit code counts).
           for i in $(seq 1 30); do
-            if curl -fsS http://localhost:3000/api/health | tee /tmp/health.json; then break; fi
+            if curl -fsS -o /tmp/health.json http://localhost:3000/api/health; then break; fi
             sleep 1
           done
+          cat /tmp/health.json; echo
           grep -q '"status":"ok"' /tmp/health.json
           grep -q '"commit":"${{ github.sha }}"' /tmp/health.json
           curl -fsSI http://localhost:3000/ | grep -i "content-security-policy"
-          docker stop portfolio
+
+      - name: Container logs
+        if: always()
+        run: docker logs portfolio || true
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f portfolio || true

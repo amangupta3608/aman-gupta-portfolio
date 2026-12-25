@@ -1,9 +1,8 @@
 import { ArrowDown, ArrowRight, FileText } from "lucide-react";
-import Link from "next/link";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 import { Terminal } from "@/components/sections/Terminal";
-import { ToolIcon } from "@/components/shared/ToolIcon";
+import { brandStyle, ToolIcon } from "@/components/shared/ToolIcon";
 import { changelog, dailyDrivers, profile } from "@/data/portfolio";
 
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
@@ -38,8 +37,8 @@ export function Hero() {
           </h1>
 
           <p className="rise mt-8 max-w-[34rem] text-[17px] leading-[1.65] text-muted sm:text-lg" style={delay(140)}>
-            I build CI/CD pipelines, Terraform and Ansible automation, and Vault-backed secrets delivery on AWS, so
-            releases stop being events and become habits.
+            I build deployment and access-management automation with GitLab CI, Linux and AWS. The latest one turned
+            a ~9-hour deployment cycle into a 30–40 minute run.
           </p>
 
           <div className="rise mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style={delay(200)}>
@@ -51,14 +50,16 @@ export function Hero() {
               Read the case studies
               <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden />
             </a>
-            <Link
-              href="/resume"
+            <a
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener"
               data-magnetic
               data-cursor-label="open"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-[15px] font-medium text-fg transition-colors hover:border-fg"
             >
               <FileText className="h-4 w-4" aria-hidden /> Resume
-            </Link>
+            </a>
             <div className="flex items-center justify-center gap-1 sm:ml-1">
               <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg">
                 <FaGithub className="h-[18px] w-[18px]" aria-hidden />
@@ -80,7 +81,7 @@ export function Hero() {
             </div>
             <div data-spotlight className="col-span-2 bg-bg p-4 sm:col-span-1">
               <dt className="eyebrow">Focus</dt>
-              <dd className="mt-1.5 text-sm text-fg">IaC · CI/CD · Secrets</dd>
+              <dd className="mt-1.5 text-sm text-fg">CI/CD · Access · Monitoring</dd>
             </div>
           </dl>
         </div>
@@ -99,8 +100,15 @@ export function Hero() {
           <p className="eyebrow shrink-0">Daily drivers</p>
           <ul className="flex flex-wrap items-center gap-x-7 gap-y-3">
             {dailyDrivers.map((tool) => (
-              <li key={tool} className="flex items-center gap-2 text-sm text-muted">
-                <ToolIcon name={tool} className="h-4 w-4 text-fg/80" />
+              <li
+                key={tool}
+                style={brandStyle(tool)}
+                className="group flex items-center gap-2 text-sm text-muted transition-colors duration-200 hover:text-fg"
+              >
+                <ToolIcon
+                  name={tool}
+                  className="h-4 w-4 text-fg/80 transition-[color,scale] duration-200 group-hover:scale-110 group-hover:text-(--brand-light) dark:group-hover:text-(--brand-dark)"
+                />
                 {tool}
               </li>
             ))}

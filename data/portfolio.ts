@@ -13,6 +13,8 @@ export const profile = {
   githubUrl: "https://github.com/amangupta3608",
   linkedinUrl: "https://linkedin.com/in/amangupta0213",
   repoUrl: "https://github.com/amangupta3608/aman-gupta-portfolio",
+  /** The resume PDF in public/. The Resume button, ⌘K and the terminal's `resume` all open it. */
+  resumeUrl: "/Aman_Gupta_Resume.pdf",
   /** First day in a DevOps role. Drives the live "uptime" counters. */
   careerStart: "2025-06-01",
 };
@@ -24,9 +26,9 @@ export const socialLinks = {
 };
 
 export const site = {
-  url: "https://aman-gupta-portfolio.vercel.app",
+  url: "https://aman-gupta-portfolio.amangupta0213.workers.dev",
   description:
-    "Aman Gupta is a DevOps & Cloud Engineer building CI/CD pipelines, Terraform and Ansible automation, and Vault-backed secrets delivery on AWS.",
+    "Aman Gupta, DevOps & Cloud Engineer: deployment and access-management automation with GitLab CI and AWS that cut a ~9-hour deployment cycle to 30–40 minutes.",
 };
 
 export const navItems = [
@@ -38,8 +40,33 @@ export const navItems = [
   { label: "Contact", href: "#contact", index: "06" },
 ];
 
+/** Matches the Professional Summary in public/Aman_Gupta_Resume.pdf. Update both together. */
 export const summary =
-  "Software Engineer with hands-on experience in CI/CD, infrastructure automation, secrets management, cloud environments, and production support. I work daily with Terraform, Ansible, HashiCorp Vault, AWS, and Git-based workflows — the plumbing that lets product teams ship without thinking about it.";
+  "Software Engineer with 1.5 years of experience across Java backend development and DevOps/cloud engineering. Currently at Pratiti Technologies (client: Siemens Digital Solutions), building deployment and access-management automation that reduced a ~9-hour deployment cycle to 30–40 minutes. Hands-on with Java, Spring Boot, REST APIs and PostgreSQL, plus CI/CD automation with GitLab CI, Linux, AWS and production support. Interested in DevOps/cloud and Java/backend roles in Delhi NCR and remote.";
+
+/** Real numbers from the current role, as on the resume. Shown in the README section. */
+export const impact = {
+  deploy: {
+    label: "Deployment cycle",
+    before: "~9 h",
+    after: "30–40 min",
+    note: "About 8.5 hours saved on configuration and access-management turnaround.",
+  },
+  stats: [
+    { value: "40+", label: "Feature stories closed" },
+    { value: "20+", label: "Defects resolved" },
+  ],
+};
+
+/** The resume's Technical Skills, group for group. /resume renders these. */
+export const skillGroups = [
+  { label: "Languages", items: ["Java", "Python", "JavaScript", "Shell Scripting (Bash)", "SQL"] },
+  { label: "Backend & APIs", items: ["Spring Boot", "REST APIs", "JSON", "Microservices", "JWT", "RBAC"] },
+  { label: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB"] },
+  { label: "Deployment & Tools", items: ["Git", "Maven", "Linux", "CI/CD (GitLab CI)", "Terraform", "Ansible", "Docker", "Kubernetes"] },
+  { label: "Cloud & Security", items: ["AWS (EC2, S3, IAM, RDS)", "HashiCorp Vault"] },
+  { label: "Operations", items: ["Datadog", "Monitoring", "Logging", "Production Debugging", "L3 Support"] },
+];
 
 export const principles = [
   {
@@ -60,7 +87,7 @@ export const principles = [
   },
 ];
 
-export const dailyDrivers = ["Terraform", "Ansible", "Vault", "AWS", "Linux", "Git", "Python", "Java"] as const;
+export const dailyDrivers = ["GitLab CI", "AWS", "Linux", "Datadog", "Terraform", "Ansible", "Vault", "Java", "Python"] as const;
 
 export type ChangelogEntry = {
   version: string;
@@ -72,7 +99,8 @@ export type ChangelogEntry = {
   period: string;
   current?: boolean;
   tags: string[];
-  changes: { type: "feat" | "ops" | "sec" | "fix"; text: string }[];
+  /** highlight: shown in bold, like the lead bullet on the resume. */
+  changes: { type: "feat" | "ops" | "sec" | "fix"; text: string; highlight?: boolean }[];
 };
 
 export const changelog: ChangelogEntry[] = [
@@ -85,12 +113,22 @@ export const changelog: ChangelogEntry[] = [
     location: "Pune, India",
     period: "06/2025 – Present",
     current: true,
-    tags: ["CI/CD", "Terraform", "Ansible", "Vault", "AWS", "Git"],
+    tags: ["GitLab CI", "AWS", "Linux", "Datadog", "Multi-tenant", "Production support"],
+    // Same bullets, same order, as Work Experience on the resume PDF.
     changes: [
-      { type: "feat", text: "Automated CI/CD workflows for consistent builds, deployments, and releases across environments." },
-      { type: "ops", text: "Provisioned and configured repeatable infrastructure with Terraform and Ansible." },
-      { type: "sec", text: "Integrated HashiCorp Vault for secure secrets delivery across application and deployment workflows." },
-      { type: "fix", text: "Supported AWS production environments through deployment troubleshooting, root cause analysis, and operational automation." },
+      {
+        type: "feat",
+        highlight: true,
+        text: "Built an automation workflow that replaced a full deployment cycle (~9 hours) with a 30–40 minute operation, cutting configuration and access-management turnaround by about 8.5 hours.",
+      },
+      { type: "sec", text: "Automated user and service-account provisioning and access configuration through GitLab CI pipeline inputs, reducing manual effort and improving consistency across environments." },
+      { type: "ops", text: "Deployed multiple tenants and enhanced deployment automation across Pre-Production, Testing and Production environments, including automatic generation of usage reports." },
+      { type: "feat", text: "Closed 40+ feature stories and resolved 20+ defects, delivering automation and platform improvements end to end." },
+      { type: "fix", text: "Troubleshot and resolved issues in live environments as part of production support, using logs, monitoring and Git history to find root causes." },
+      { type: "ops", text: "Implemented Datadog dashboards tracking onboarded and active tenants, replacing manual status checks." },
+      { type: "ops", text: "Integrated monitoring lifecycle management into teardown automation, preventing stale monitoring resources." },
+      { type: "feat", text: "Developed automated test enumeration workflows for application integrations and monitoring lifecycle operations." },
+      { type: "ops", text: "Configured environment-specific settings, synthetic test users and configuration options; improved deployment documentation with restart and shutdown procedures; maintained release branches." },
     ],
   },
   {
@@ -130,6 +168,8 @@ export type CaseStudy = {
   architecture: { nodes: ArchNode[]; edges: ArchEdge[]; groups?: ArchGroup[] };
   decisions: { title: string; why: string; tradeoff: string }[];
   links: { label: string; href: string }[];
+  /** Entry for /resume, as on the resume PDF. Studies without one stay off /resume. */
+  resume?: { title: string; stack: string[]; points: string[] };
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -176,6 +216,15 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     links: [{ label: "GitHub", href: profile.githubUrl }],
+    resume: {
+      title: "Task Forge – Microservices Application",
+      stack: ["Java", "Spring Boot", "PostgreSQL", "JWT"],
+      points: [
+        "Designed a microservices-based project management platform with modular backend services communicating through REST APIs (JSON).",
+        "Implemented JWT authentication and role-based access control (RBAC) across services.",
+        "Designed the PostgreSQL schema and service boundaries for maintainability and independent deployment with environment-based configuration.",
+      ],
+    },
   },
   {
     slug: "local-rag",
@@ -233,7 +282,7 @@ export const shipStages = [
   { id: "build", name: "Build", cmd: "npm run build", detail: "Production Next.js build. Pages are prerendered to static HTML." },
   { id: "lighthouse", name: "Lighthouse", cmd: "lhci autorun", detail: "Fails the run if performance, accessibility, best practices, or SEO drop below budget." },
   { id: "docker", name: "Container", cmd: "docker build · curl /api/health", detail: "Builds the standalone image and smoke-tests the health endpoint." },
-  { id: "deploy", name: "Deploy", cmd: "vercel (git integration)", detail: "Merges to main go to production; every PR gets a preview URL." },
+  { id: "deploy", name: "Deploy", cmd: "cloudflare workers builds", detail: "Every push to main is built and deployed to Cloudflare Workers, served from the edge." },
 ] as const;
 
 export const lighthouseBudgets = [
@@ -267,12 +316,14 @@ export const stack: StackItem[] = [
   { name: "Ansible", kind: "Config mgmt", used: "production", note: "Service configuration, runtime consistency" },
   { name: "HashiCorp Vault", kind: "Secrets", used: "production", note: "Secrets delivery to apps and pipelines" },
   { name: "AWS", kind: "Cloud", used: "production", note: "EC2 · S3 · IAM · RDS" },
-  { name: "CI/CD", kind: "Delivery", used: "production", note: "Build, test, and release automation" },
+  { name: "GitLab CI", kind: "Delivery", used: "production", note: "Pipeline-driven deploys and access provisioning" },
   { name: "Git", kind: "VCS", used: "production", note: "Git-based workflows and releases" },
   { name: "Linux", kind: "OS", used: "production", note: "Production debugging and operations" },
   { name: "Shell", kind: "Scripting", used: "production", note: "Glue for automation and runbooks" },
-  { name: "Monitoring & logging", kind: "Observability", used: "production", note: "Incident triage and root-cause analysis" },
+  { name: "Datadog", kind: "Observability", used: "production", note: "Tenant dashboards, monitoring lifecycle" },
   { name: "Maven", kind: "Build", used: "toolkit", note: "Java build and packaging" },
+  { name: "Docker", kind: "Containers", used: "toolkit", note: "Images and container workflows" },
+  { name: "Kubernetes", kind: "Orchestration", used: "toolkit", note: "Container orchestration" },
   { name: "Python", kind: "Language", used: "projects", note: "FastAPI services, automation" },
   { name: "Java", kind: "Language", used: "projects", note: "Spring Boot microservices" },
   { name: "Spring Boot", kind: "Backend", used: "projects", note: "REST APIs, microservices" },

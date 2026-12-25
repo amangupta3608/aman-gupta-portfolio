@@ -15,11 +15,27 @@ function git(command: string) {
 
 /** Build metadata, resolved once per build and inlined into the client bundle. */
 const commitSha =
-  process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || git("rev-parse HEAD") || "development";
+  process.env.WORKERS_CI_COMMIT_SHA ||
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.GITHUB_SHA ||
+  git("rev-parse HEAD") ||
+  "development";
 const branch =
-  process.env.VERCEL_GIT_COMMIT_REF || process.env.GITHUB_REF_NAME || git("rev-parse --abbrev-ref HEAD") || "local";
+  process.env.WORKERS_CI_BRANCH ||
+  process.env.VERCEL_GIT_COMMIT_REF ||
+  process.env.GITHUB_REF_NAME ||
+  git("rev-parse --abbrev-ref HEAD") ||
+  "local";
 const buildEnv =
-  process.env.BUILD_RUNNER || (process.env.VERCEL ? "vercel" : process.env.GITHUB_ACTIONS ? "github-actions" : "local");
+  process.env.BUILD_RUNNER ||
+  // Cloudflare Workers Builds sets WORKERS_CI=1 (plus WORKERS_CI_COMMIT_SHA / WORKERS_CI_BRANCH).
+  (process.env.WORKERS_CI
+    ? "cloudflare"
+    : process.env.VERCEL
+      ? "vercel"
+      : process.env.GITHUB_ACTIONS
+        ? "github-actions"
+        : "local");
 
 const contentSecurityPolicy = [
   "default-src 'self'",

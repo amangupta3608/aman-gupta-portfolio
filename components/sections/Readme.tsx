@@ -1,7 +1,7 @@
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Uptime } from "@/components/shared/Uptime";
-import { education, principles, profile, summary } from "@/data/portfolio";
+import { education, impact, principles, profile, summary } from "@/data/portfolio";
 
 export function Readme() {
   return (
@@ -21,6 +21,24 @@ export function Readme() {
           <p className="text-xl leading-[1.6] text-fg sm:text-[22px]">{summary}</p>
 
           <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
+            <div data-spotlight className="col-span-2 bg-bg p-5">
+              <dt className="eyebrow">{impact.deploy.label}</dt>
+              <dd className="mt-2">
+                <span className="flex flex-wrap items-baseline gap-x-3 font-mono text-2xl tabular-nums">
+                  <span className="text-muted">{impact.deploy.before}</span>
+                  <span aria-hidden className="text-muted">→</span>
+                  <span className="sr-only">cut to</span>
+                  <span className="text-accent">{impact.deploy.after}</span>
+                </span>
+                <span className="mt-2 block text-[14px] leading-relaxed text-muted">{impact.deploy.note}</span>
+              </dd>
+            </div>
+            {impact.stats.map((stat) => (
+              <div key={stat.label} data-spotlight className="bg-bg p-5">
+                <dt className="eyebrow">{stat.label}</dt>
+                <dd className="mt-2 font-mono text-2xl tabular-nums text-fg">{stat.value}</dd>
+              </div>
+            ))}
             <div data-spotlight className="bg-bg p-5">
               <dt className="eyebrow">Uptime in DevOps</dt>
               <dd className="mt-2 font-mono text-2xl tabular-nums text-fg">

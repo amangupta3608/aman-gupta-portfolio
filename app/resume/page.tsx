@@ -1,8 +1,8 @@
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { PrintButton } from "@/app/resume/PrintButton";
-import { caseStudies, changelog, education, profile, stack, summary } from "@/data/portfolio";
+import { caseStudies, changelog, education, profile, site, skillGroups, summary } from "@/data/portfolio";
 
 export const metadata: Metadata = {
   title: "Resume",
@@ -10,8 +10,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/resume" },
 };
 
+// Mirrors public/Aman_Gupta_Resume.pdf: same sections, same order, same bullets.
 const roles = changelog.filter((entry) => entry.kind === "role");
-const byUse = (used: (typeof stack)[number]["used"]) => stack.filter((item) => item.used === used).map((item) => item.name);
+const projects = caseStudies.flatMap((study) => (study.resume ? [{ slug: study.slug, ...study.resume }] : []));
 
 export default function ResumePage() {
   return (
@@ -20,10 +21,16 @@ export default function ResumePage() {
         <Link href="/" className="font-mono text-[13px] text-[#55544e] hover:text-[#121311]">
           ← aman.gupta
         </Link>
-        <PrintButton />
+        <a
+          href={profile.resumeUrl}
+          download
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-[#121311] px-5 text-[13px] font-medium text-white transition-colors hover:bg-[#c2410c]"
+        >
+          <Download className="h-4 w-4" aria-hidden /> Download PDF
+        </a>
       </div>
 
-      <article className="mx-auto max-w-[52rem] bg-white px-10 py-12 text-[#121311] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)] print:max-w-none print:px-0 print:py-0 print:shadow-none sm:px-14">
+      <article className="mx-auto max-w-[52rem] bg-white px-6 py-10 text-[#121311] shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)] print:max-w-none print:px-0 print:py-0 print:shadow-none sm:px-14 sm:py-12">
         <header className="border-b border-[#d9d7cf] pb-6">
           <h1 className="text-[34px] font-semibold tracking-[-0.03em]">{profile.name}</h1>
           <p className="mt-1 text-[15px] text-[#c2410c]">{profile.role}</p>
@@ -32,14 +39,26 @@ export default function ResumePage() {
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
             <a href={profile.githubUrl}>{profile.githubUrl.replace("https://", "")}</a>
             <a href={profile.linkedinUrl}>{profile.linkedinUrl.replace("https://", "")}</a>
+            <a href={site.url}>{site.url.replace("https://", "")}</a>
           </p>
         </header>
 
-        <Section title="Summary">
+        <Section title="Professional summary">
           <p className="text-[13.5px] leading-relaxed">{summary}</p>
         </Section>
 
-        <Section title="Experience">
+        <Section title="Technical skills">
+          <dl className="grid gap-1.5 text-[13px]">
+            {skillGroups.map((group) => (
+              <div key={group.label} className="grid gap-x-3 sm:grid-cols-[9.5rem_1fr]">
+                <dt className="font-medium">{group.label}</dt>
+                <dd className="text-[#2e2f2b]">{group.items.join(", ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+
+        <Section title="Work experience">
           {roles.map((role) => (
             <div key={role.version} className="break-inside-avoid">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -52,7 +71,9 @@ export default function ResumePage() {
               </p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed">
                 {role.changes.map((change) => (
-                  <li key={change.text}>{change.text}</li>
+                  <li key={change.text} className={change.highlight ? "font-semibold" : undefined}>
+                    {change.text}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -61,33 +82,20 @@ export default function ResumePage() {
 
         <Section title="Projects">
           <div className="space-y-4">
-            {caseStudies.map((study) => (
-              <div key={study.slug} className="break-inside-avoid">
+            {projects.map((project) => (
+              <div key={project.slug} className="break-inside-avoid">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-[14.5px] font-semibold">{study.title}</h3>
-                  <span className="font-mono text-[11.5px] text-[#55544e]">{study.stack.join(" · ")}</span>
+                  <h3 className="text-[14.5px] font-semibold">{project.title}</h3>
+                  <span className="font-mono text-[11.5px] text-[#55544e]">{project.stack.join(" · ")}</span>
                 </div>
-                <p className="mt-1 text-[13px] leading-relaxed">{study.summary}</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] leading-relaxed">
+                  {project.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
-        </Section>
-
-        <Section title="Skills">
-          <dl className="grid gap-1.5 text-[13px]">
-            <div className="grid grid-cols-[8rem_1fr] gap-3">
-              <dt className="text-[#55544e]">Production</dt>
-              <dd>{byUse("production").join(", ")}</dd>
-            </div>
-            <div className="grid grid-cols-[8rem_1fr] gap-3">
-              <dt className="text-[#55544e]">Projects</dt>
-              <dd>{byUse("projects").join(", ")}</dd>
-            </div>
-            <div className="grid grid-cols-[8rem_1fr] gap-3">
-              <dt className="text-[#55544e]">Also</dt>
-              <dd>{byUse("toolkit").join(", ")}</dd>
-            </div>
-          </dl>
         </Section>
 
         <Section title="Education">

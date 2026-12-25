@@ -5,7 +5,7 @@ export type BuildInfo = {
   shortSha: string;
   branch: string;
   builtAt: string;
-  env: "vercel" | "github-actions" | "docker" | "local";
+  env: "cloudflare" | "vercel" | "github-actions" | "docker" | "local";
   nextVersion: string;
   commitUrl: string | null;
 };

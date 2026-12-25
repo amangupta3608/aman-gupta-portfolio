@@ -79,7 +79,7 @@ export function CommandPalette() {
           }),
           keywords: ["shell", "cli"],
         },
-        { id: "resume", label: "Open resume", icon: <FileText className="h-4 w-4" />, run: close(() => window.open("/resume", "_blank", "noopener")) },
+        { id: "resume", label: "Open resume (PDF)", icon: <FileText className="h-4 w-4" />, run: close(() => window.open(profile.resumeUrl, "_blank", "noopener")) },
         {
           id: "copy-email",
           label: "Copy email address",

@@ -74,7 +74,9 @@ export function Changelog() {
                         <span className={cn("rounded border px-1.5 py-0.5 text-center font-mono text-[10px] uppercase", typeStyle[change.type])}>
                           {change.type}
                         </span>
-                        <span className="text-[15px] leading-relaxed text-fg/90">{change.text}</span>
+                        <span className={cn("text-[15px] leading-relaxed", change.highlight ? "font-medium text-fg" : "text-fg/90")}>
+                          {change.text}
+                        </span>
                       </li>
                     ))}
                   </ul>
