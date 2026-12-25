@@ -11,7 +11,7 @@ The site is also a small case study in delivery. It is built, gated, containeris
 | Feature | Where it lives |
 | --- | --- |
 | Interactive terminal (`help`, `neofetch`, `git log`, `kubectl get skills`, `terraform plan`, …) with history and tab completion | `components/sections/Terminal.tsx`, `lib/terminal.ts` |
-| Live status bar: real edge round-trip to `/api/health`, commit SHA, branch, deploy age | `components/shared/StatusBar.tsx` |
+| Live health check: real edge round-trip to `/api/health`, shown on the boot screen and the "This site" page | `components/shared/health.ts` |
 | Project cards on the home page, each opening a case study page (`/projects/<slug>`) with a generated architecture diagram and decision records (ADRs) | `components/sections/Projects.tsx`, `app/projects/[slug]/page.tsx`, `components/shared/ArchitectureDiagram.tsx` |
 | "This site" project page: a replay of the real CI jobs, build info, Lighthouse budgets, security headers | `app/projects/[slug]/page.tsx`, `components/sections/ShipPipeline.tsx` |
 | ⌘K command palette | `components/shared/CommandPalette.tsx` |
@@ -44,7 +44,7 @@ flowchart LR
 2. **lighthouse**: Lighthouse CI against the production build. It fails if performance drops below 95, or accessibility, best practices or SEO drop below 100 (`lighthouserc.json`).
 3. **container**: builds the Docker image, runs it, and checks that `/api/health` reports the right commit and that the CSP header is present.
 
-Deployment goes through Cloudflare Workers Builds: every push to `main` is built and deployed to Cloudflare Workers. The build reads `WORKERS_CI_COMMIT_SHA` and `WORKERS_CI_BRANCH`, so the live status bar and `/api/health` show the deployed commit. Dependabot keeps npm packages, Actions and the base image current.
+Deployment goes through Cloudflare Workers Builds: every push to `main` is built and deployed to Cloudflare Workers. The build reads `WORKERS_CI_COMMIT_SHA` and `WORKERS_CI_BRANCH`, so the boot screen, the "This site" page and `/api/health` show the deployed commit. Dependabot keeps npm packages, Actions and the base image current.
 
 ## Run it
 

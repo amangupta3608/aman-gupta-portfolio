@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import * as React from "react";
 
 import { openCommandPalette } from "@/components/shared/CommandPalette";
-import { StatusBar } from "@/components/shared/StatusBar";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { navItems } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
@@ -67,7 +66,6 @@ export function Navbar() {
         scrolled || open ? "bg-bg/80 backdrop-blur-xl" : "bg-transparent",
       )}
     >
-      <StatusBar className="hidden sm:block" />
       <div className={cn("border-b transition-colors", scrolled || open ? "border-line" : "border-transparent")}>
         <div className="shell flex h-14 items-center justify-between gap-4">
           <NavLink href={onHome ? "#top" : "/"} className="group flex items-center gap-2.5">

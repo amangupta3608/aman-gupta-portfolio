@@ -6,7 +6,7 @@ import { SiDocker, SiGithubactions } from "react-icons/si";
 import * as React from "react";
 
 import { Reveal } from "@/components/shared/Reveal";
-import { useEdgeHealth } from "@/components/shared/StatusBar";
+import { useEdgeHealth } from "@/components/shared/health";
 import { useMounted } from "@/components/shared/ThemeToggle";
 import { lighthouseBudgets, profile, securityHeaders, shipStages } from "@/data/portfolio";
 import { buildInfo, relativeTime } from "@/lib/build-info";

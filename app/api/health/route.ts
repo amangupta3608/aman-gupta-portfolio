@@ -1,6 +1,6 @@
 import { buildInfo } from "@/lib/build-info";
 
-// Prerendered at build time and served from the CDN, so the status bar measures real edge latency.
+// Prerendered at build time and served from the CDN, so the health check measures real edge latency.
 export const dynamic = "force-static";
 
 export function GET() {

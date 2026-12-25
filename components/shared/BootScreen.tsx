@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
-import { useEdgeHealth } from "@/components/shared/StatusBar";
+import { useEdgeHealth } from "@/components/shared/health";
 import { site } from "@/data/portfolio";
 import { buildInfo } from "@/lib/build-info";
 import { cn } from "@/lib/utils";
@@ -43,12 +43,17 @@ export function BootScreen() {
 
     // Every entrance starts exactly as the curtain starts to lift, while the page is still covered,
     // and does nothing before that (no fill), so the page's text counts as painted at first paint.
-    // The stagger comes from keyframe offsets rather than delays.
+    // The stagger comes from keyframe offsets rather than delays. Movement only, never opacity:
+    // text is always at full contrast, including whenever an audit happens to check it mid-entrance.
     const entrance: Animation[] = [];
-    const play = (el: Element, from: Keyframe, hold: number, duration: number) => {
+    const play = (el: Element, from: string, hold: number, duration: number) => {
       // Linear overall, so the hold is real time; only the movement after it is eased.
       const animation = el.animate(
-        [{ ...from, offset: 0 }, { ...from, offset: hold, easing: EASE }, { transform: "none", opacity: 1, offset: 1 }],
+        [
+          { transform: from, offset: 0 },
+          { transform: from, offset: hold, easing: EASE },
+          { transform: "none", offset: 1 },
+        ],
         { duration, delay: LIFT_AT, easing: "linear" },
       );
       animation.startTime = start;
@@ -56,9 +61,9 @@ export function BootScreen() {
     };
 
     const header = document.querySelector("body header");
-    if (header) play(header, { transform: "translateY(-100%)", opacity: 0 }, 0.5, 1150);
+    if (header) play(header, "translateY(-100%)", 0.5, 1150);
     document.querySelectorAll("#top .rise").forEach((el, index) => {
-      play(el, { transform: "translateY(56px)", opacity: 1 }, 0.12 + index * 0.06, 1200);
+      play(el, "translateY(56px)", 0.12 + index * 0.06, 1200);
     });
 
     return () => entrance.forEach((animation) => animation.cancel());
