@@ -1,0 +1,13 @@
+.git
+.github
+.next
+.vercel
+node_modules
+npm-debug.log*
+.env*
+*.md
+Dockerfile
+.dockerignore
+lighthouserc.json
+.lighthouseci
+tsconfig.tsbuildinfo

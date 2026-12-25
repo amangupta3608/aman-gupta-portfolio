@@ -1,85 +1,75 @@
-﻿import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+﻿import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { profile, site } from "@/data/portfolio";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
-
-const jetBrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-});
+const title = `${profile.name} — ${profile.role}`;
 
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  jobTitle: profile.title,
+  jobTitle: profile.role,
   email: `mailto:${profile.email}`,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Delhi, India",
-    addressCountry: "IN",
-  },
+  address: { "@type": "PostalAddress", addressLocality: profile.location, addressCountry: "IN" },
   url: site.url,
   sameAs: [profile.githubUrl, profile.linkedinUrl],
+  knowsAbout: ["DevOps", "CI/CD", "Terraform", "Ansible", "HashiCorp Vault", "AWS", "Infrastructure as Code"],
   description: site.description,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: {
-    default: `${profile.name} | DevOps & Cloud Engineer`,
-    template: `%s | ${profile.name}`,
-  },
+  title: { default: title, template: `%s — ${profile.name}` },
   description: site.description,
-  keywords: [
-    "DevOps",
-    "Cloud Engineer",
-    "Terraform",
-    "AWS",
-    "Ansible",
-    "Vault",
-    "CI/CD",
-    "Infrastructure as Code",
-  ],
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: site.url }],
+  creator: profile.name,
+  keywords: ["DevOps Engineer", "Cloud Engineer", "Terraform", "Ansible", "HashiCorp Vault", "AWS", "CI/CD", "Infrastructure as Code"],
   openGraph: {
-    title: `${profile.name} | DevOps & Cloud Engineer`,
+    title,
     description: site.description,
     url: site.url,
     siteName: profile.name,
     locale: "en_US",
-    type: "website",
+    type: "profile",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${profile.name} | DevOps & Cloud Engineer`,
-    description: site.description,
-  },
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
-  },
+  twitter: { card: "summary_large_image", title, description: site.description },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f1ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0b0a" },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+    >
+      <body className="antialiased">
+        <a
+          href="#main"
+          className="fixed left-3 top-3 z-[200] -translate-y-20 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-fg transition-transform focus:translate-y-0"
+        >
+          Skip to content
+        </a>
         <ThemeProvider>{children}</ThemeProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
       </body>

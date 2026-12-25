@@ -1,0 +1,104 @@
+# Every stage here is mirrored in data/portfolio.ts (shipStages) and shown on the site.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    name: Lint, typecheck, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+          include-hidden-files: true
+          retention-days: 1
+
+  lighthouse:
+    name: Lighthouse budgets
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Download build
+        uses: actions/download-artifact@v8
+        with:
+          name: next-build
+          path: .next
+
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.18.x autorun
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+  container:
+    name: Container build and smoke test
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} --build-arg GIT_BRANCH=${{ github.ref_name }} -t portfolio:${{ github.sha }} .
+
+      - name: Smoke test /api/health
+        run: |
+          docker run -d --rm --name portfolio -p 3000:3000 portfolio:${{ github.sha }}
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/api/health | tee /tmp/health.json; then break; fi
+            sleep 1
+          done
+          grep -q '"status":"ok"' /tmp/health.json
+          grep -q '"commit":"${{ github.sha }}"' /tmp/health.json
+          curl -fsSI http://localhost:3000/ | grep -i "content-security-policy"
+          docker stop portfolio

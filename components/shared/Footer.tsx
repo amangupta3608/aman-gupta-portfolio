@@ -1,19 +1,28 @@
-﻿"use client";
+﻿import { FaGithub } from "react-icons/fa";
+
+import { profile } from "@/data/portfolio";
+import { buildInfo } from "@/lib/build-info";
 
 export function Footer() {
-  const year = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-line py-6">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-sm text-muted sm:flex-row sm:px-6 lg:px-8">
-        <p>© {year} Aman Gupta. All rights reserved.</p>
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-ink transition-colors hover:border-accent/50 hover:text-accent"
-        >
-          Back to top
-        </button>
+    <footer className="border-t border-line">
+      <div className="shell flex flex-col gap-6 py-10 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-mono text-[13px] text-fg">
+            aman<span className="text-accent">.</span>gupta
+          </p>
+          <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-muted">
+            Built with Next.js {buildInfo.nextVersion}, gated by GitHub Actions, and served from the edge. No trackers, no cookies.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 font-mono text-[11px] text-muted sm:items-end">
+          <a href={profile.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-fg hover:text-accent">
+            <FaGithub className="h-3.5 w-3.5" aria-hidden /> View source
+          </a>
+          <span>
+            build {buildInfo.shortSha} · {buildInfo.branch} · © {new Date(buildInfo.builtAt).getFullYear()} {profile.name}
+          </span>
+        </div>
       </div>
     </footer>
   );

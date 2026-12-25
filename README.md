@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# aman.gupta: portfolio
 
-## Getting Started
+[![ci](https://github.com/amangupta3608/aman-gupta-portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/amangupta3608/aman-gupta-portfolio/actions/workflows/ci.yml)
 
-First, run the development server:
+Portfolio of **Aman Gupta**, DevOps & Cloud Engineer. Live at **https://aman-gupta-portfolio.vercel.app**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The site is also a small case study in delivery. It is built, gated, containerised and deployed the way a production service should be, and it shows its own build metadata and health on the page.
+
+## What's on the page
+
+| Feature | Where it lives |
+| --- | --- |
+| Interactive terminal (`help`, `neofetch`, `git log`, `kubectl get skills`, `terraform plan`, …) with history and tab completion | `components/sections/Terminal.tsx`, `lib/terminal.ts` |
+| Live status bar: real edge round-trip to `/api/health`, commit SHA, branch, deploy age | `components/shared/StatusBar.tsx` |
+| Case studies with generated architecture diagrams and decision records (ADRs) | `components/sections/CaseStudies.tsx`, `components/shared/ArchitectureDiagram.tsx` |
+| "How this site ships": a replay of the real CI jobs, build info, Lighthouse budgets, security headers | `components/sections/ShipPipeline.tsx` |
+| ⌘K command palette | `components/shared/CommandPalette.tsx` |
+| Printable resume generated from the same data | `app/resume/page.tsx` |
+
+Every word on the site comes from **`data/portfolio.ts`**. Edit content there; the page, terminal, command palette and `/resume` all update together.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  dev[git push] --> gha[GitHub Actions<br/>lint · typecheck · build]
+  gha --> lh[Lighthouse CI<br/>budgets]
+  gha --> docker[Docker build<br/>+ /api/health smoke test]
+  dev --> vercel[Vercel build]
+  vercel --> edge[Edge CDN<br/>static HTML + security headers]
+  edge --> visitor((Visitor))
+  visitor -- POST /api/contact --> fn[Serverless function] --> resend[Resend]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Next.js 16** (App Router, Turbopack), **React 19.3**, **Tailwind CSS 4**, **Motion 15**, TypeScript 6.
+- The home page, `/resume` and `/api/health` are prerendered to static files. The only server code is the contact form.
+- No analytics, no cookies, no third-party scripts. The CSP allows `'self'` only.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## CI/CD
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`.github/workflows/ci.yml` runs on every push and pull request:
 
-## Learn More
+1. **verify**: `npm ci` → `npm run lint` → `npm run typecheck` → `npm run build`
+2. **lighthouse**: Lighthouse CI against the production build. It fails if performance drops below 95, or accessibility, best practices or SEO drop below 100 (`lighthouserc.json`).
+3. **container**: builds the Docker image, runs it, and checks that `/api/health` reports the right commit and that the CSP header is present.
 
-To learn more about Next.js, take a look at the following resources:
+Deployment goes through Vercel's Git integration: `main` → production, PRs → preview URLs. Dependabot keeps npm packages, Actions and the base image current.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Run it
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm run check        # lint + typecheck + production build
+```
 
-## Deploy on Vercel
+### Container
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+docker build --build-arg GIT_SHA=$(git rev-parse HEAD) -t portfolio .
+docker run --rm -p 3000:3000 portfolio
+curl localhost:3000/api/health
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The image is a multi-stage build around Next.js standalone output. It runs as a non-root user and has a `HEALTHCHECK`.
+
+### Environment
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `RESEND_API_KEY` | for the contact form | Resend API key |
+| `RESEND_FROM_EMAIL` | for the contact form | Verified sender, e.g. `Portfolio <hello@yourdomain.com>` |
+| `CONTACT_TO_EMAIL` | no | Inbox for messages (defaults to the profile email) |
+
+Without the Resend variables, the form returns `503` and the UI falls back to a `mailto:` link.
+
+## Security
+
+- Security headers (CSP, HSTS, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, COOP) are set in `next.config.ts` for production builds.
+- The contact API validates input with Zod, escapes user content before it goes into the email HTML, has a honeypot field, and is rate-limited per IP.
+- Vulnerability reports: see [`/.well-known/security.txt`](public/.well-known/security.txt).

@@ -1,77 +1,102 @@
 ﻿"use client";
 
 import { Command } from "cmdk";
-import { BriefcaseBusiness, MoonStar, Sparkles, SunMedium } from "lucide-react";
-import { useTheme } from "next-themes";
+import { ArrowRight, Copy, FileText, Hash, Moon, SquareTerminal, Sun } from "lucide-react";
 import * as React from "react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
-import { navItems, socialLinks } from "@/data/portfolio";
+import { useThemeSwitch } from "@/components/shared/ThemeToggle";
+import { caseStudies, navItems, profile } from "@/data/portfolio";
+
+const OPEN_EVENT = "command-palette:open";
+
+export function openCommandPalette() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+type Action = { id: string; label: string; hint?: string; icon: React.ReactNode; run: () => void; keywords?: string[] };
 
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false);
-  const { setTheme, resolvedTheme } = useTheme();
+  const { resolvedTheme, switchTheme } = useThemeSwitch();
 
   React.useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((current) => !current);
-      }
-      if (event.key === "Escape") {
-        setOpen(false);
+        setOpen((value) => !value);
       }
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    const onOpen = () => setOpen(true);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_EVENT, onOpen);
+    };
   }, []);
 
-  const runAction = (href: string) => {
+  const close = (then: () => void) => () => {
     setOpen(false);
-    const anchor = document.querySelector(href) as HTMLElement | null;
-    anchor?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.setTimeout(then, 60);
   };
 
-  const items = [
-    ...navItems.map((item) => ({
-      id: item.href,
-      label: item.label,
-      icon: <BriefcaseBusiness className="h-4 w-4" />,
-      action: () => runAction(item.href),
-    })),
+  const go = (selector: string) =>
+    close(() => document.querySelector(selector)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+
+  const groups: { heading: string; items: Action[] }[] = [
     {
-      id: "github",
-      label: "Open GitHub",
-      icon: <FaGithub className="h-4 w-4" />,
-      action: () => {
-        setOpen(false);
-        window.open(socialLinks.github, "_blank", "noopener,noreferrer");
-      },
+      heading: "Sections",
+      items: navItems.map((item) => ({
+        id: item.href,
+        label: item.label,
+        hint: item.index,
+        icon: <Hash className="h-4 w-4" />,
+        run: go(item.href),
+      })),
     },
     {
-      id: "linkedin",
-      label: "Open LinkedIn",
-      icon: <FaLinkedinIn className="h-4 w-4" />,
-      action: () => {
-        setOpen(false);
-        window.open(socialLinks.linkedin, "_blank", "noopener,noreferrer");
-      },
+      heading: "Case studies",
+      items: caseStudies.map((study) => ({
+        id: study.slug,
+        label: study.title,
+        hint: study.index,
+        icon: <ArrowRight className="h-4 w-4" />,
+        run: go(`#${study.slug}`),
+        keywords: study.stack,
+      })),
     },
     {
-      id: "theme",
-      label: resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode",
-      icon: resolvedTheme === "dark" ? <SunMedium className="h-4 w-4" /> : <MoonStar className="h-4 w-4" />,
-      action: () => {
-        setOpen(false);
-        setTheme(resolvedTheme === "dark" ? "light" : "dark");
-      },
-    },
-    {
-      id: "contact",
-      label: "Contact me",
-      icon: <Sparkles className="h-4 w-4" />,
-      action: () => runAction("#contact"),
+      heading: "Actions",
+      items: [
+        {
+          id: "terminal",
+          label: "Focus the terminal",
+          icon: <SquareTerminal className="h-4 w-4" />,
+          run: close(() => {
+            document.querySelector("#top")?.scrollIntoView({ behavior: "smooth" });
+            document.querySelector<HTMLInputElement>("#top input")?.focus({ preventScroll: true });
+          }),
+          keywords: ["shell", "cli"],
+        },
+        { id: "resume", label: "Open resume", icon: <FileText className="h-4 w-4" />, run: close(() => window.open("/resume", "_blank", "noopener")) },
+        {
+          id: "copy-email",
+          label: "Copy email address",
+          hint: profile.email,
+          icon: <Copy className="h-4 w-4" />,
+          run: close(() => void navigator.clipboard?.writeText(profile.email)),
+        },
+        {
+          id: "theme",
+          label: resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme",
+          icon: resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />,
+          run: close(() => switchTheme()),
+        },
+        { id: "github", label: "GitHub", icon: <FaGithub className="h-4 w-4" />, run: close(() => window.open(profile.githubUrl, "_blank", "noopener")) },
+        { id: "linkedin", label: "LinkedIn", icon: <FaLinkedinIn className="h-4 w-4" />, run: close(() => window.open(profile.linkedinUrl, "_blank", "noopener")) },
+        { id: "source", label: "View this site's source", icon: <FaGithub className="h-4 w-4" />, run: close(() => window.open(profile.repoUrl, "_blank", "noopener")) },
+      ],
     },
   ];
 
@@ -80,27 +105,42 @@ export function CommandPalette() {
       open={open}
       onOpenChange={setOpen}
       label="Command palette"
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-ink/55 p-4 pt-20 backdrop-blur-md"
+      overlayClassName="fixed inset-0 z-[90] bg-black/50 backdrop-blur-sm"
+      contentClassName="fixed left-1/2 top-[14vh] z-[91] w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-line-strong bg-bg shadow-[0_40px_120px_-30px_rgba(0,0,0,0.6)]"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-paper shadow-2xl shadow-ink/20">
-        <Command.Input
-          placeholder="Search sections or actions..."
-          className="w-full border-b border-line bg-transparent px-4 py-3 text-sm text-ink outline-none placeholder:text-muted"
-        />
-        <Command.List className="max-h-[60vh] overflow-y-auto p-2">
-          <Command.Empty className="px-3 py-5 text-sm text-muted">No results found.</Command.Empty>
-          {items.map((item) => (
-            <Command.Item
-              key={item.id}
-              value={item.label}
-              onSelect={item.action}
-              className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-ink aria-selected:bg-paper-alt aria-selected:text-ink"
-            >
-              <span className="text-accent">{item.icon}</span>
-              {item.label}
-            </Command.Item>
-          ))}
-        </Command.List>
+      <div className="flex items-center gap-3 border-b border-line px-4">
+        <span className="font-mono text-sm text-accent">›</span>
+        <Command.Input placeholder="Jump to a section, project, or action…" className="h-14 w-full bg-transparent text-[15px] text-fg outline-none placeholder:text-subtle" />
+        <span className="kbd">esc</span>
+      </div>
+      <Command.List className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
+        <Command.Empty className="px-3 py-8 text-center text-sm text-muted">No match. Try &ldquo;terraform&rdquo; or &ldquo;contact&rdquo;.</Command.Empty>
+        {groups.map((group) => (
+          <Command.Group key={group.heading} heading={group.heading} className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3">
+            {group.items.map((item) => (
+              <Command.Item
+                key={item.id}
+                value={`${item.label} ${item.id}`}
+                keywords={item.keywords}
+                onSelect={item.run}
+                className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] text-fg data-[selected=true]:bg-surface-2"
+              >
+                <span className="text-muted">{item.icon}</span>
+                <span className="flex-1 truncate">{item.label}</span>
+                {item.hint ? <span className="truncate font-mono text-[11px] text-subtle">{item.hint}</span> : null}
+              </Command.Item>
+            ))}
+          </Command.Group>
+        ))}
+      </Command.List>
+      <div className="flex items-center justify-between border-t border-line bg-raised px-4 py-2.5 font-mono text-[11px] text-muted">
+        <span className="flex items-center gap-2">
+          <span className="kbd">↑</span>
+          <span className="kbd">↓</span> navigate <span className="kbd">↵</span> select
+        </span>
+        <span>
+          <span className="kbd">⌘K</span> toggle
+        </span>
       </div>
     </Command.Dialog>
   );

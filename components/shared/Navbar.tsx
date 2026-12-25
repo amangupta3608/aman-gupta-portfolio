@@ -1,101 +1,165 @@
 "use client";
 
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Command, Menu, X } from "lucide-react";
 import * as React from "react";
 
+import { openCommandPalette } from "@/components/shared/CommandPalette";
+import { StatusBar } from "@/components/shared/StatusBar";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { navItems } from "@/data/portfolio";
+import { cn } from "@/lib/utils";
 
-export function Navbar() {
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [activeSection, setActiveSection] = React.useState("#top");
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    const sections = document.querySelectorAll("section[id]");
-
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-        if (visible) {
-          setActiveSection(`#${visible.target.id}`);
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
         }
       },
-      { rootMargin: "-30% 0px -50% 0px", threshold: [0.2, 0.5, 0.8] },
+      { rootMargin: "-45% 0px -50% 0px" },
     );
-
-    sections.forEach((section) => observer.observe(section));
+    ids.forEach((id) => {
+      const element = document.querySelector(id);
+      if (element) observer.observe(element);
+    });
     return () => observer.disconnect();
+  }, [ids]);
+
+  return active;
+}
+
+const sectionIds = navItems.map((item) => item.href);
+
+export function Navbar() {
+  const [open, setOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
+  const active = useActiveSection(sectionIds);
+
+  React.useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    const frame = window.requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <a href="#top" className="group flex shrink-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" aria-label="Aman Gupta, back to top">
-          <span className="flex h-9 w-9 items-center justify-center border border-accent/35 bg-paper-alt font-mono text-xs font-semibold tracking-tight text-accent transition-colors group-hover:bg-paper">
-            AG
-          </span>
-          <span>
-            <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-ink">Aman Gupta</span>
-            <span className="mt-0.5 hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted sm:block">Field notes / systems</span>
-          </span>
-        </a>
-
-        <nav aria-label="Main navigation" className="hidden items-center gap-4 text-xs text-muted lg:flex xl:gap-6 xl:text-sm">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              aria-current={activeSection === item.href ? "location" : undefined}
-              className={`rounded-sm transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                activeSection === item.href ? "text-accent" : "text-muted"
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <ThemeToggle />
-          <a href="#contact" className="hidden items-center gap-2 rounded-full border border-accent/35 px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-paper-alt lg:inline-flex">
-            Let&apos;s talk <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+    <header
+      className={cn(
+        "sticky top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300",
+        scrolled || open ? "bg-bg/80 backdrop-blur-xl" : "bg-transparent",
+      )}
+    >
+      <StatusBar className="hidden sm:block" />
+      <div className={cn("border-b transition-colors", scrolled || open ? "border-line" : "border-transparent")}>
+        <div className="shell flex h-14 items-center justify-between gap-4">
+          <a href="#top" className="group flex items-center gap-2.5">
+            <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-md bg-fg font-mono text-[11px] font-semibold text-bg transition-colors group-hover:bg-accent group-hover:text-accent-fg">
+              ag
+            </span>
+            <span className="font-mono text-[13px] text-fg">
+              aman<span className="text-accent">.</span>gupta
+              <span className="sr-only">, back to top</span>
+            </span>
           </a>
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-accent/50 hover:text-accent lg:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMobileOpen((open) => !open)}
-          >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
+
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul className="flex items-center gap-1">
+              {navItems.map((item) => {
+                const isActive = active === item.href;
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      aria-current={isActive ? "location" : undefined}
+                      className={cn(
+                        "group inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] transition-colors xl:px-3",
+                        isActive ? "bg-surface-2 text-fg" : "text-muted hover:text-fg",
+                      )}
+                    >
+                      <span className={cn("hidden font-mono text-[10px] xl:inline", isActive ? "text-accent" : "text-subtle group-hover:text-accent")}>
+                        {item.index}
+                      </span>
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              className="hidden h-9 items-center gap-2 rounded-full border border-line pl-3 pr-2 text-[12px] text-muted transition-colors hover:border-line-strong hover:text-fg md:inline-flex"
+              aria-label="Jump to a section or action"
+              aria-keyshortcuts="Control+K Meta+K"
+            >
+              <Command className="h-3.5 w-3.5" aria-hidden />
+              <span className="hidden whitespace-nowrap xl:inline">Jump to</span>
+              <span aria-hidden className="kbd">⌘K</span>
+            </button>
+            <ThemeToggle />
+            <a
+              href="#contact"
+              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-fg px-4 text-[13px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg sm:inline-flex"
+            >
+              Hire me <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            </a>
+            <button
+              type="button"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-fg lg:hidden"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {mobileOpen && (
-        <div id="mobile-navigation" className="border-t border-line bg-background/95 px-4 pb-4 pt-3 lg:hidden">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1 text-sm text-muted">
+      {open ? (
+        <nav id="mobile-nav" aria-label="Mobile" className="border-b border-line bg-bg/95 backdrop-blur-xl lg:hidden">
+          <ul className="shell grid gap-1 py-3">
             {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                aria-current={activeSection === item.href ? "location" : undefined}
-                className={activeSection === item.href ? "rounded-lg bg-paper-alt px-3 py-2.5 text-accent" : "rounded-lg px-3 py-2.5 text-muted transition-colors hover:bg-paper-alt hover:text-ink"}
-              >
-                {item.label}
-              </a>
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="flex items-baseline gap-3 rounded-lg px-3 py-3 text-base text-fg hover:bg-surface-2"
+                >
+                  <span className="font-mono text-xs text-accent">{item.index}</span>
+                  {item.label}
+                </a>
+              </li>
             ))}
-            <a href="#contact" onClick={() => setMobileOpen(false)} className="mt-2 rounded-lg border border-accent/35 px-3 py-2.5 text-accent">
-              Let&apos;s talk
-            </a>
-          </nav>
-        </div>
-      )}
+            <li className="mt-2 px-3">
+              <a
+                href="#contact"
+                onClick={() => setOpen(false)}
+                className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-fg text-sm font-medium text-bg"
+              >
+                Hire me <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+            </li>
+          </ul>
+        </nav>
+      ) : null}
     </header>
   );
 }
