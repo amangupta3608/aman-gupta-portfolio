@@ -1,0 +1,7 @@
+# Never convert line endings in binary files. Git can mistake a PDF for text
+# (it has no NUL bytes), and core.autocrlf would then corrupt it on Windows checkouts.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
