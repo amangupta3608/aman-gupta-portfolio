@@ -1,7 +1,8 @@
-import { ChevronDown, GitCommitHorizontal, GraduationCap } from "lucide-react";
+import { GitCommitHorizontal, GraduationCap } from "lucide-react";
 
 import { Reveal } from "@/components/shared/Reveal";
 import { SectionHeader } from "@/components/shared/SectionHeader";
+import { ShowMore } from "@/components/shared/ShowMore";
 import { changelog, type ChangelogEntry } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
@@ -87,7 +88,7 @@ export function Changelog() {
 
 type Change = ChangelogEntry["changes"][number];
 
-/** Featured changes first; the rest sit behind a native <details>, so it works without JavaScript. */
+/** Featured changes first; the rest open under them, with the toggle after the last one. */
 function Changes({ changes }: { changes: Change[] }) {
   if (changes.length === 0) return null;
   const hasFeatured = changes.some((change) => change.featured);
@@ -98,14 +99,9 @@ function Changes({ changes }: { changes: Change[] }) {
     <div className="mt-7">
       <ChangeList changes={shown} />
       {more.length > 0 ? (
-        <details className="group mt-4">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-line px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-line-strong hover:text-fg [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
-            <span className="group-open:hidden">Show all {changes.length} changes</span>
-            <span className="hidden group-open:inline">Show fewer</span>
-          </summary>
-          <ChangeList changes={more} className="mt-4" />
-        </details>
+        <ShowMore total={changes.length}>
+          <ChangeList changes={more} className="mt-3" />
+        </ShowMore>
       ) : null}
     </div>
   );
