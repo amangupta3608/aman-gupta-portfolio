@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import * as React from "react";
 
 import { useEdgeHealth } from "@/components/shared/health";
+import { markBooted } from "@/lib/scene/gate";
 import { site } from "@/data/portfolio";
 import { buildInfo } from "@/lib/build-info";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,11 @@ export function BootScreen() {
   const health = useEdgeHealth();
   const ref = React.useRef<HTMLDivElement>(null);
   const [gone, setGone] = React.useState(false);
+
+  // Lets the 3D scenes know they can load (they wait so they never compete with the boot).
+  React.useEffect(() => {
+    if (gone || pathname === "/resume") markBooted();
+  }, [gone, pathname]);
 
   React.useEffect(() => {
     const boot = ref.current;

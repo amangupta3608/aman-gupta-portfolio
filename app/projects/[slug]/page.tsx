@@ -6,6 +6,7 @@ import { FaGithub } from "react-icons/fa";
 
 import { ShipPipeline } from "@/components/sections/ShipPipeline";
 import { ArchitectureDiagram } from "@/components/shared/ArchitectureDiagram";
+import { ArchitectureView } from "@/components/shared/ArchitectureView";
 import { CommandPalette } from "@/components/shared/CommandPalette";
 import { Footer } from "@/components/shared/Footer";
 import { Navbar } from "@/components/shared/Navbar";
@@ -123,14 +124,20 @@ export default async function ProjectPage({ params }: Props) {
                 </span>
               </figcaption>
               <div className="console-dots overflow-x-auto p-4 sm:p-8">
-                <ArchitectureDiagram
-                  id={study.slug}
-                  title={`${study.title} architecture`}
+                <ArchitectureView
                   nodes={study.architecture.nodes}
                   edges={study.architecture.edges}
                   groups={study.architecture.groups}
-                  className="mx-auto h-auto w-full min-w-[560px] max-w-5xl"
-                />
+                >
+                  <ArchitectureDiagram
+                    id={study.slug}
+                    title={`${study.title} architecture`}
+                    nodes={study.architecture.nodes}
+                    edges={study.architecture.edges}
+                    groups={study.architecture.groups}
+                    className="mx-auto h-auto w-full min-w-[560px] max-w-5xl"
+                  />
+                </ArchitectureView>
               </div>
             </figure>
           </Reveal>

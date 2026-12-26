@@ -198,8 +198,8 @@ export function Terminal() {
   return (
     <div className="relative">
       <div aria-hidden className="absolute -inset-px rounded-[14px] bg-gradient-to-b from-white/15 via-white/5 to-transparent" />
-      <div data-cursor="caret" data-spotlight className="relative overflow-clip rounded-xl bg-console shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-console-line">
-        <div className="flex items-center justify-between border-b border-console-line bg-console-raised px-4 py-2.5">
+      <div data-cursor="caret" data-spotlight className="relative overflow-clip rounded-xl bg-console/90 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-console-line backdrop-blur-md dark:bg-console/75">
+        <div className="flex items-center justify-between border-b border-console-line bg-console-raised/85 px-4 py-2.5">
           <div className="flex items-center gap-1.5" aria-hidden>
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
@@ -278,7 +278,7 @@ export function Terminal() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-console-line bg-console-raised px-3 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-console-line bg-console-raised/85 px-3 py-2.5">
           <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.14em] text-console-muted">Try</span>
           {suggestions.map((command) => (
             <button

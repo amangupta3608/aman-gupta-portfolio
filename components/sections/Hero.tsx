@@ -2,6 +2,8 @@ import { ArrowDown, ArrowRight, FileText } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 import { Terminal } from "@/components/sections/Terminal";
+import { HeroScene } from "@/components/shared/HeroScene";
+import { HeroSceneStill } from "@/components/shared/HeroSceneStill";
 import { brandStyle, ToolIcon } from "@/components/shared/ToolIcon";
 import { changelog, dailyDrivers, profile } from "@/data/portfolio";
 
@@ -18,7 +20,7 @@ export function Hero() {
         className="pointer-events-none absolute -top-40 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-accent/[0.09] blur-[120px]"
       />
 
-      <div className="shell relative grid items-center gap-14 pb-20 pt-12 sm:pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:pb-28 lg:pt-20">
+      <div className="shell relative grid items-center gap-14 pb-64 pt-12 sm:pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:pb-[17.5rem] lg:pt-20">
         <div>
           <div className="rise flex flex-wrap items-center gap-x-3 gap-y-2" style={delay(0)}>
             <span className="eyebrow text-fg">{profile.role}</span>
@@ -87,11 +89,17 @@ export function Hero() {
         </div>
 
         <div className="rise relative min-w-0" style={delay(180)}>
-          <p className="mb-3 hidden items-center justify-end gap-2 font-mono text-[11px] text-muted lg:flex">
-            This terminal works. Go on, type something
-            <ArrowRight className="h-3.5 w-3.5 rotate-90 text-accent" aria-hidden />
-          </p>
-          <Terminal />
+          {/* The infrastructure the terminal drives: a board under it, its front half below the terminal. */}
+          <HeroScene className="-bottom-[58%] -inset-x-[10%] top-[52%] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%),linear-gradient(to_top,transparent,black_16%)] lg:-bottom-[61%] lg:-left-[37%] lg:-right-[54%] lg:top-[31%]">
+            <HeroSceneStill />
+          </HeroScene>
+          <div className="relative">
+            <p className="mb-3 hidden items-center justify-end gap-2 font-mono text-[11px] text-muted lg:flex">
+              This terminal works. Go on, type something
+              <ArrowRight className="h-3.5 w-3.5 rotate-90 text-accent" aria-hidden />
+            </p>
+            <Terminal />
+          </div>
         </div>
       </div>
 

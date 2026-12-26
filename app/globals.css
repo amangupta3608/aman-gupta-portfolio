@@ -52,6 +52,15 @@
   --glow: rgba(194, 65, 12, 0.07);
   --glow-grid: rgba(194, 65, 12, 0.2);
 
+  /* 3D scenes: block faces lit from the right, ink outlines. */
+  --iso-top: #fdfcf9;
+  --iso-side-a: #ece9e1;
+  --iso-side-b: #d6d2c6;
+  --iso-plate: #f8f6f1;
+  --iso-edge: rgba(18, 19, 17, 0.3);
+  --iso-grid: rgba(18, 19, 17, 0.08);
+  --iso-info: #0369a1;
+
   --console-bg: #121413;
   --console-raised: #181b19;
   --console-fg: #e9e7e1;
@@ -61,6 +70,12 @@
   --console-ok: #4ade80;
   --console-warn: #fbbf24;
   --console-info: #7dd3fc;
+  --console-iso-top: #1e2320;
+  --console-iso-side-a: #171a18;
+  --console-iso-side-b: #0f1110;
+  --console-iso-plate: #131614;
+  --console-iso-edge: rgba(255, 255, 255, 0.16);
+  --console-iso-grid: rgba(255, 255, 255, 0.045);
 }
 
 .dark {
@@ -81,6 +96,14 @@
   --grid-line: rgba(236, 235, 229, 0.04);
   --glow: rgba(255, 106, 43, 0.075);
   --glow-grid: rgba(255, 106, 43, 0.22);
+
+  --iso-top: #343a36;
+  --iso-side-a: #222724;
+  --iso-side-b: #141716;
+  --iso-plate: #181b19;
+  --iso-edge: rgba(236, 235, 229, 0.3);
+  --iso-grid: rgba(236, 235, 229, 0.09);
+  --iso-info: #7dd3fc;
 
   --console-bg: #0c0e0d;
   --console-raised: #121513;
