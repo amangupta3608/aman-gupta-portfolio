@@ -69,10 +69,10 @@ export function Navbar() {
       <div className={cn("border-b transition-colors", scrolled || open ? "border-line" : "border-transparent")}>
         <div className="shell flex h-14 items-center justify-between gap-4">
           <NavLink href={onHome ? "#top" : "/"} className="group flex items-center gap-2.5">
-            <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-md bg-fg font-mono text-[11px] font-semibold text-bg transition-colors group-hover:bg-accent group-hover:text-accent-fg">
+            <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-md bg-fg font-mono text-[0.6875rem] font-semibold text-bg transition-colors group-hover:bg-accent group-hover:text-accent-fg">
               ag
             </span>
-            <span className="font-mono text-[13px] text-fg">
+            <span className="font-mono text-[0.8125rem] text-fg">
               aman<span className="text-accent">.</span>gupta
               <span className="sr-only">{onHome ? ", back to top" : ", home"}</span>
             </span>
@@ -88,11 +88,11 @@ export function Navbar() {
                       href={toHome(item.href)}
                       aria-current={isActive ? "location" : undefined}
                       className={cn(
-                        "group inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] transition-colors xl:px-3",
+                        "group inline-flex items-baseline gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[0.8125rem] transition-colors xl:px-3",
                         isActive ? "bg-surface-2 text-fg" : "text-muted hover:text-fg",
                       )}
                     >
-                      <span className={cn("hidden font-mono text-[10px] xl:inline", isActive ? "text-accent" : "text-subtle group-hover:text-accent")}>
+                      <span className={cn("hidden font-mono text-[0.625rem] xl:inline", isActive ? "text-accent" : "text-subtle group-hover:text-accent")}>
                         {item.index}
                       </span>
                       {item.label}
@@ -107,7 +107,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={openCommandPalette}
-              className="hidden h-9 items-center gap-2 rounded-full border border-line pl-3 pr-2 text-[12px] text-muted transition-colors hover:border-line-strong hover:text-fg md:inline-flex"
+              className="hidden h-9 items-center gap-2 rounded-full border border-line pl-3 pr-2 text-[0.75rem] text-muted transition-colors hover:border-line-strong hover:text-fg md:inline-flex"
               aria-keyshortcuts="Control+K Meta+K"
             >
               <Command className="h-3.5 w-3.5" aria-hidden />
@@ -120,7 +120,7 @@ export function Navbar() {
             <NavLink
               href={toHome("#contact")}
               data-magnetic
-              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-fg px-4 text-[13px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg sm:inline-flex"
+              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-fg px-4 text-[0.8125rem] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg sm:inline-flex"
             >
               Hire me <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </NavLink>

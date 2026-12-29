@@ -197,22 +197,22 @@ export function Terminal() {
 
   return (
     <div className="relative">
-      <div aria-hidden className="absolute -inset-px rounded-[14px] bg-gradient-to-b from-white/15 via-white/5 to-transparent" />
-      <div data-cursor="caret" data-spotlight className="relative overflow-clip rounded-xl bg-console/90 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-console-line backdrop-blur-md dark:bg-console/75">
+      <div aria-hidden className="absolute -inset-px rounded-[0.875rem] bg-gradient-to-b from-white/15 via-white/5 to-transparent" />
+      <div data-cursor="caret" data-spotlight data-boot-target className="relative overflow-clip rounded-xl bg-console/90 shadow-[0_40px_120px_-40px_rgba(0,0,0,0.65)] ring-1 ring-console-line backdrop-blur-md dark:bg-console/75">
         <div className="flex items-center justify-between border-b border-console-line bg-console-raised/85 px-4 py-2.5">
           <div className="flex items-center gap-1.5" aria-hidden>
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
             <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
           </div>
-          <p className="font-mono text-[11px] text-console-muted">{prompt.replace("$", "")} — portfolio-sh</p>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-console-muted">interactive</span>
+          <p className="font-mono text-[0.6875rem] text-console-muted">{prompt.replace("$", "")} — portfolio-sh</p>
+          <span className="font-mono text-[0.625rem] uppercase tracking-[0.14em] text-console-muted">interactive</span>
         </div>
 
         <div
           ref={scrollRef}
           onClick={() => inputRef.current?.focus({ preventScroll: true })}
-          className="console-dots h-[22rem] cursor-text overflow-y-auto overscroll-contain [scrollbar-color:rgba(255,255,255,0.14)_transparent] [scrollbar-width:thin] px-4 py-4 font-mono text-[12px] leading-[1.7] sm:h-[25rem] sm:text-[12.5px]"
+          className="console-dots h-[22rem] cursor-text overflow-y-auto overscroll-contain [scrollbar-color:rgba(255,255,255,0.14)_transparent] [scrollbar-width:thin] px-4 py-4 font-mono text-[0.75rem] leading-[1.7] sm:h-[25rem] sm:text-[0.78125rem]"
         >
           <div role="log" aria-live="polite" aria-label="Terminal output">
             {entries.map((entry) =>
@@ -228,8 +228,9 @@ export function Terminal() {
                       <a
                         key={index}
                         href={segment.href}
-                        target={segment.href.startsWith("mailto:") ? undefined : "_blank"}
-                        rel="noopener noreferrer"
+                        // Links into the page (#playground) and mail stay in this tab.
+                        target={/^(mailto:|#)/.test(segment.href) ? undefined : "_blank"}
+                        rel={segment.href.startsWith("#") ? undefined : "noopener noreferrer"}
                         className={cn(toneClass[segment.tone ?? "fg"], "underline decoration-white/20 underline-offset-4 hover:decoration-current")}
                       >
                         {segment.text}
@@ -279,7 +280,7 @@ export function Terminal() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 border-t border-console-line bg-console-raised/85 px-3 py-2.5">
-          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.14em] text-console-muted">Try</span>
+          <span className="mr-1 font-mono text-[0.625rem] uppercase tracking-[0.14em] text-console-muted">Try</span>
           {suggestions.map((command) => (
             <button
               key={command}
@@ -287,7 +288,7 @@ export function Terminal() {
               disabled={busy}
               onClick={() => typeAndRun(command)}
               data-cursor-label="run"
-              className="rounded-md border border-console-line px-2 py-1 font-mono text-[11px] text-console-fg/85 transition-colors hover:border-console-accent/60 hover:text-console-accent disabled:opacity-40"
+              className="rounded-md border border-console-line px-2 py-1 font-mono text-[0.6875rem] text-console-fg/85 transition-colors hover:border-console-accent/60 hover:text-console-accent disabled:opacity-40"
             >
               {command}
             </button>

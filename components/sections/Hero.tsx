@@ -2,8 +2,6 @@ import { ArrowDown, ArrowRight, FileText } from "lucide-react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 import { Terminal } from "@/components/sections/Terminal";
-import { HeroScene } from "@/components/shared/HeroScene";
-import { HeroSceneStill } from "@/components/shared/HeroSceneStill";
 import { brandStyle, ToolIcon } from "@/components/shared/ToolIcon";
 import { changelog, dailyDrivers, profile } from "@/data/portfolio";
 
@@ -17,10 +15,10 @@ export function Hero() {
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_30%,black,transparent)]" />
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-accent/[0.09] blur-[120px]"
+        className="pointer-events-none absolute -top-40 right-[-10%] h-[38rem] w-[38rem] rounded-full bg-accent/[0.09] blur-[7.5rem]"
       />
 
-      <div className="shell relative grid items-center gap-14 pb-64 pt-12 sm:pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:pb-[17.5rem] lg:pt-20">
+      <div className="shell relative grid items-center gap-14 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 lg:pt-20">
         <div>
           <div className="rise flex flex-wrap items-center gap-x-3 gap-y-2" style={delay(0)}>
             <span className="eyebrow text-fg">{profile.role}</span>
@@ -38,7 +36,7 @@ export function Hero() {
             feel <span className="serif text-[1.08em] text-accent">boring.</span>
           </h1>
 
-          <p className="rise mt-8 max-w-[34rem] text-[17px] leading-[1.65] text-muted sm:text-lg" style={delay(140)}>
+          <p className="rise mt-8 max-w-[34rem] text-[1.0625rem] leading-[1.65] text-muted sm:text-lg" style={delay(140)}>
             I automate deployments and access on GitLab CI and AWS, most recently cutting a ~9-hour deploy cycle to
             30–40 minutes.
           </p>
@@ -47,7 +45,7 @@ export function Hero() {
             <a
               href="#work"
               data-magnetic
-              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[15px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[0.9375rem] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg"
             >
               See the projects
               <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden />
@@ -58,16 +56,16 @@ export function Hero() {
               rel="noopener"
               data-magnetic
               data-cursor-label="open"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-[15px] font-medium text-fg transition-colors hover:border-fg"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line-strong px-6 text-[0.9375rem] font-medium text-fg transition-colors hover:border-fg"
             >
               <FileText className="h-4 w-4" aria-hidden /> Resume
             </a>
             <div className="flex items-center justify-center gap-1 sm:ml-1">
               <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg">
-                <FaGithub className="h-[18px] w-[18px]" aria-hidden />
+                <FaGithub className="h-[1.125rem] w-[1.125rem]" aria-hidden />
               </a>
               <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg">
-                <FaLinkedinIn className="h-[18px] w-[18px]" aria-hidden />
+                <FaLinkedinIn className="h-[1.125rem] w-[1.125rem]" aria-hidden />
               </a>
             </div>
           </div>
@@ -89,12 +87,8 @@ export function Hero() {
         </div>
 
         <div className="rise relative min-w-0" style={delay(180)}>
-          {/* The infrastructure the terminal drives: a board under it, its front half below the terminal. */}
-          <HeroScene className="-bottom-[58%] -inset-x-[10%] top-[52%] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_14%),linear-gradient(to_top,transparent,black_16%)] lg:-bottom-[61%] lg:-left-[37%] lg:-right-[54%] lg:top-[31%]">
-            <HeroSceneStill />
-          </HeroScene>
           <div className="relative">
-            <p className="mb-3 hidden items-center justify-end gap-2 font-mono text-[11px] text-muted lg:flex">
+            <p className="mb-3 hidden items-center justify-end gap-2 font-mono text-[0.6875rem] text-muted lg:flex">
               This terminal works. Go on, type something
               <ArrowRight className="h-3.5 w-3.5 rotate-90 text-accent" aria-hidden />
             </p>

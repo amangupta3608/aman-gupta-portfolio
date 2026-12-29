@@ -5,7 +5,7 @@ import { education, impact, intro, principles, profile } from "@/data/portfolio"
 
 export function Readme() {
   return (
-    <section id="about" className="shell scroll-mt-24 py-24 sm:py-32">
+    <section id="about" className="shell scroll-mt-24 py-16 sm:py-20">
       <SectionHeader
         index="01"
         label="ABOUT ME"
@@ -18,7 +18,7 @@ export function Readme() {
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
         <Reveal className="lg:col-span-5">
-          <p className="text-xl leading-[1.6] text-fg sm:text-[22px]">{intro}</p>
+          <p className="text-xl leading-[1.6] text-fg sm:text-[1.375rem]">{intro}</p>
 
           <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
             <div data-spotlight className="col-span-2 bg-bg p-5">
@@ -30,7 +30,7 @@ export function Readme() {
                   <span className="sr-only">cut to</span>
                   <span className="text-accent">{impact.deploy.after}</span>
                 </span>
-                <span className="mt-2 block text-[14px] leading-relaxed text-muted">{impact.deploy.note}</span>
+                <span className="mt-2 block text-[0.875rem] leading-relaxed text-muted">{impact.deploy.note}</span>
               </dd>
             </div>
             {impact.stats.map((stat) => (
@@ -60,7 +60,7 @@ export function Readme() {
                 <span className="font-mono text-xs text-accent">{String(index + 1).padStart(2, "0")}</span>
                 <div>
                   <h3 className="text-lg font-medium tracking-tight text-fg">{principle.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{principle.body}</p>
+                  <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">{principle.body}</p>
                 </div>
               </Reveal>
             ))}

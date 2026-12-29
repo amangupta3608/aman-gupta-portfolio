@@ -52,10 +52,10 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <Navbar />
-      <main id="main" className="shell pb-24 pt-10 sm:pb-32 sm:pt-14">
+      <main id="main" className="shell pb-16 pt-10 sm:pb-20 sm:pt-14">
         <Link
           href="/#work"
-          className="group inline-flex items-center gap-2 font-mono text-[13px] text-muted transition-colors hover:text-fg"
+          className="group inline-flex items-center gap-2 font-mono text-[0.8125rem] text-muted transition-colors hover:text-fg"
         >
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
           All projects
@@ -109,13 +109,13 @@ export default async function ProjectPage({ params }: Props) {
           </section>
         ) : null}
 
-        <section aria-labelledby="architecture" className={study.pipeline ? "mt-16" : "mt-14"}>
+        <section aria-labelledby="architecture" className="mt-14">
           <h2 id="architecture" className="eyebrow mb-4">
             Architecture
           </h2>
           <Reveal>
             <figure data-spotlight className="min-w-0 overflow-clip rounded-xl bg-console ring-1 ring-console-line">
-              <figcaption className="flex items-center justify-between border-b border-console-line bg-console-raised px-4 py-2.5 font-mono text-[11px] text-console-muted">
+              <figcaption className="flex items-center justify-between border-b border-console-line bg-console-raised px-4 py-2.5 font-mono text-[0.6875rem] text-console-muted">
                 <span>{study.slug}/architecture.svg</span>
                 <span className="flex items-center gap-3" aria-hidden>
                   <Legend color="var(--console-info)" label="edge" />
@@ -135,7 +135,7 @@ export default async function ProjectPage({ params }: Props) {
                     nodes={study.architecture.nodes}
                     edges={study.architecture.edges}
                     groups={study.architecture.groups}
-                    className="mx-auto h-auto w-full min-w-[560px] max-w-5xl"
+                    className="mx-auto h-auto w-full min-w-[35rem] max-w-5xl"
                   />
                 </ArchitectureView>
               </div>
@@ -143,16 +143,16 @@ export default async function ProjectPage({ params }: Props) {
           </Reveal>
         </section>
 
-        <section aria-labelledby="decisions" className="mt-16">
+        <section aria-labelledby="decisions" className="mt-14">
           <h2 id="decisions" className="eyebrow mb-4">
             Decision records
           </h2>
           <Reveal className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3">
             {study.decisions.map((decision, position) => (
               <div key={decision.title} data-spotlight className="flex flex-col bg-bg p-6">
-                <p className="font-mono text-[11px] text-accent">ADR-{String(position + 1).padStart(3, "0")}</p>
+                <p className="font-mono text-[0.6875rem] text-accent">ADR-{String(position + 1).padStart(3, "0")}</p>
                 <h3 className="mt-3 text-lg font-medium leading-snug tracking-tight text-fg">{decision.title}</h3>
-                <dl className="mt-4 space-y-3 text-[14px] leading-relaxed">
+                <dl className="mt-4 space-y-3 text-[0.875rem] leading-relaxed">
                   <div>
                     <dt className="eyebrow mb-1">Why</dt>
                     <dd className="text-fg/85">{decision.why}</dd>
@@ -168,7 +168,7 @@ export default async function ProjectPage({ params }: Props) {
         </section>
 
         {next.slug !== study.slug ? (
-          <nav aria-label="More projects" className="mt-16">
+          <nav aria-label="More projects" className="mt-14">
             <Link
               href={projectPath(next.slug)}
               data-spotlight

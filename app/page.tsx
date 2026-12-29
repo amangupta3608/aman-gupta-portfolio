@@ -1,6 +1,7 @@
 ﻿import { Changelog } from "@/components/sections/Changelog";
 import { Contact } from "@/components/sections/Contact";
 import { Hero } from "@/components/sections/Hero";
+import { Playground } from "@/components/sections/Playground";
 import { Projects } from "@/components/sections/Projects";
 import { Readme } from "@/components/sections/Readme";
 import { Stack } from "@/components/sections/Stack";
@@ -14,6 +15,7 @@ export default function Home() {
       <Navbar />
       <main id="main">
         <Hero />
+        <Playground />
         <Readme />
         <Changelog />
         <Projects />

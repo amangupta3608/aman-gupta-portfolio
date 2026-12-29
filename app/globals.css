@@ -30,6 +30,7 @@
   --color-console-ok: var(--console-ok);
   --color-console-warn: var(--console-warn);
   --color-console-info: var(--console-info);
+  --color-console-err: var(--console-err);
 }
 
 /* Light: "bone" paper. Dark (default): carbon. Console panels stay dark in both. */
@@ -52,15 +53,6 @@
   --glow: rgba(194, 65, 12, 0.07);
   --glow-grid: rgba(194, 65, 12, 0.2);
 
-  /* 3D scenes: block faces lit from the right, ink outlines. */
-  --iso-top: #fdfcf9;
-  --iso-side-a: #ece9e1;
-  --iso-side-b: #d6d2c6;
-  --iso-plate: #f8f6f1;
-  --iso-edge: rgba(18, 19, 17, 0.3);
-  --iso-grid: rgba(18, 19, 17, 0.08);
-  --iso-info: #0369a1;
-
   --console-bg: #121413;
   --console-raised: #181b19;
   --console-fg: #e9e7e1;
@@ -70,6 +62,8 @@
   --console-ok: #4ade80;
   --console-warn: #fbbf24;
   --console-info: #7dd3fc;
+  --console-err: #f87171;
+  /* 3D scenes: block faces lit from the right, light outlines. Console panels are dark in both themes. */
   --console-iso-top: #1e2320;
   --console-iso-side-a: #171a18;
   --console-iso-side-b: #0f1110;
@@ -97,20 +91,16 @@
   --glow: rgba(255, 106, 43, 0.075);
   --glow-grid: rgba(255, 106, 43, 0.22);
 
-  --iso-top: #343a36;
-  --iso-side-a: #222724;
-  --iso-side-b: #141716;
-  --iso-plate: #181b19;
-  --iso-edge: rgba(236, 235, 229, 0.3);
-  --iso-grid: rgba(236, 235, 229, 0.09);
-  --iso-info: #7dd3fc;
-
   --console-bg: #0c0e0d;
   --console-raised: #121513;
 }
 
 @layer base {
+  /* Up to 1440px wide the page uses the visitor's normal text size. Above that, everything sized in
+     rem (text, spacing, the page width) grows with the screen, so a 1920 or 2560 monitor shows the
+     same composition as a laptop instead of a small column in the middle. Capped at 180%. */
   html {
+    font-size: clamp(100%, 100vw / 90, 180%);
     scroll-behavior: smooth;
     scroll-padding-top: 4rem;
     -webkit-text-size-adjust: 100%;
@@ -205,7 +195,7 @@
     background-image:
       linear-gradient(var(--grid-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 56px 56px;
+    background-size: 3.5rem 3.5rem;
     background-position: -1px -1px;
   }
 
@@ -331,10 +321,15 @@
 }
 
 /* ---------- Boot screen (components/shared/BootScreen.tsx) ----------
-   On every full page load a terminal "deploys" the site, then lifts away like a curtain.
-   Plain CSS from first paint. Timeline: command types 150–630ms, lines land at 620/860/1100/1340ms,
-   progress fills 400–1550ms, curtain lifts at 1650ms for 700ms. Under reduced motion the global
-   rule below makes each step instant: the same screen, no movement. */
+   On every full page load the site "deploys" itself, then gets out of the way.
+   Plain CSS from first paint, about 4 seconds in all. Timeline (ms): the name settles 60–1140, the
+   command types 250–900, the stages run lint 1000–1450, build 1600–2100, lighthouse 2250–2700,
+   deploy 2850–3050, and the log lines land as each step passes (the last is in by 3270). Progress
+   fills 1000–3050, "live" at 3050, and at 3350 the screen lifts away for 700ms (BootScreen.tsx swaps
+   that for an 800ms flight into the hero terminal when it can).
+   Under reduced motion the global rule below makes each step instant: the same screen, no movement.
+   Text never fades in: it is hidden or at full strength, so a contrast audit that runs mid-sequence
+   (Lighthouse does, the screen is up for 4s) never catches text half-drawn. */
 
 @property --boot-pct {
   syntax: "<integer>";
@@ -348,23 +343,144 @@
   z-index: 110;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: 1.25rem;
+  animation: boot-lift 700ms cubic-bezier(0.76, 0, 0.24, 1) 3350ms forwards;
+}
+
+.boot-bg {
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(60% 50% at 50% 45%, color-mix(in oklab, var(--console-accent) 9%, transparent), transparent),
+    radial-gradient(55% 45% at 50% 42%, color-mix(in oklab, var(--console-accent) 10%, transparent), transparent),
     var(--console-bg);
   border-bottom: 2px solid var(--console-accent);
-  animation: boot-lift 700ms cubic-bezier(0.76, 0, 0.24, 1) 1650ms forwards;
+}
+
+/* The blueprint grid, fading out toward the edges. */
+.boot-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, black, transparent);
+}
+
+.boot-main {
+  position: relative;
+  width: min(100%, 44rem);
+}
+
+/* Movement only: the name is at full strength from first paint, it just settles into place. */
+.boot-letter {
+  display: inline-block;
+  transform: translateY(0.42em);
+  animation: boot-settle 720ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 40ms + 60ms) forwards;
+}
+
+/* Two states in one spot: the first until --at, then the second. */
+.boot-swap {
+  display: inline-grid;
+}
+
+.boot-swap > * {
+  grid-area: 1 / 1;
+}
+
+.boot-before {
+  animation: boot-hide 1ms linear var(--at) forwards;
+}
+
+.boot-after {
+  visibility: hidden;
+  animation: boot-show 1ms linear var(--at) forwards;
+}
+
+/* The pipeline. Each stage waits (○), runs (a blinking dot, drawn rather than text) from --s, and
+   passes (✓) at --e. */
+.boot-pipeline {
+  display: flex;
+  align-items: center;
+}
+
+.boot-pipeline > li {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.boot-pipeline > li:last-child {
+  flex: none;
+}
+
+.boot-mark {
+  display: inline-grid;
+}
+
+.boot-mark > * {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+
+.boot-wait {
+  color: var(--console-muted);
+  animation: boot-hide 1ms linear var(--s) forwards;
+}
+
+.boot-run {
+  visibility: hidden;
+  place-self: center;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 9999px;
+  background: var(--console-accent);
+  animation:
+    boot-show 1ms linear var(--s) forwards,
+    boot-hide 1ms linear var(--e) forwards,
+    boot-blink 0.7s ease-in-out infinite;
+}
+
+.boot-ok {
+  visibility: hidden;
+  color: var(--console-ok);
+  animation: boot-show 1ms linear var(--e) forwards;
+}
+
+.boot-label {
+  color: var(--console-muted);
+  animation: boot-lit 1ms linear var(--s) forwards;
+}
+
+.boot-link {
+  flex: 1 1 auto;
+  min-width: 0.75rem;
+  height: 1px;
+  margin-inline: 0.625rem;
+  overflow: hidden;
+  background: var(--console-line);
+}
+
+.boot-link > span {
+  display: block;
+  height: 100%;
+  background: var(--console-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: boot-fill 150ms linear var(--e) forwards;
 }
 
 .boot-window {
-  width: min(100%, 36rem);
   overflow: hidden;
   border-radius: 0.75rem;
   background: var(--console-bg);
   box-shadow:
     0 0 0 1px var(--console-line),
     0 30px 80px -20px rgb(0 0 0 / 0.6);
-  animation: boot-window 1650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: boot-window 520ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms both;
 }
 
 .boot-cmd {
@@ -372,30 +488,32 @@
   width: 0;
   overflow: hidden;
   white-space: nowrap;
-  animation: boot-type 480ms steps(var(--chars)) 150ms forwards;
+  animation: boot-type 650ms steps(var(--chars)) 250ms forwards;
 }
 
 .boot-caret {
   animation:
     caret 1.05s steps(1) infinite,
-    boot-hide 1ms linear 620ms forwards;
+    boot-hide 1ms linear 960ms forwards;
 }
 
 .boot-line {
-  opacity: 0;
-  transform: translateY(4px);
-  animation: boot-line 260ms ease-out var(--d) forwards;
+  visibility: hidden;
+  transform: translateY(6px);
+  animation:
+    boot-show 1ms linear var(--d) forwards,
+    boot-settle 240ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d) forwards;
 }
 
 .boot-progress {
   transform: scaleX(0);
   transform-origin: left;
-  animation: boot-progress 1150ms cubic-bezier(0.45, 0, 0.2, 1) 400ms forwards;
+  animation: boot-progress 2050ms linear 1000ms forwards;
 }
 
 .boot-pct {
   counter-reset: boot-pct var(--boot-pct);
-  animation: boot-count 1150ms cubic-bezier(0.45, 0, 0.2, 1) 400ms forwards;
+  animation: boot-count 2050ms linear 1000ms forwards;
 }
 
 .boot-pct::after {
@@ -406,21 +524,38 @@
   to { transform: translateY(-100%); visibility: hidden; }
 }
 
+@keyframes boot-settle {
+  to { transform: none; }
+}
+
 @keyframes boot-window {
-  0% { opacity: 0; transform: translateY(10px) scale(0.98); }
-  15%, 100% { opacity: 1; transform: none; }
+  from { transform: translateY(12px); }
 }
 
 @keyframes boot-type {
   to { width: calc(var(--chars) * 1ch); }
 }
 
-@keyframes boot-hide {
-  to { visibility: hidden; }
+/* Both ends hold the value. With only a "to", visible → hidden flips only at progress exactly 1, and
+   Chrome can leave a finished animation at 0.9999999999999 (long delays), so it would never hide. */
+@keyframes boot-show {
+  from, to { visibility: visible; }
 }
 
-@keyframes boot-line {
-  to { opacity: 1; transform: none; }
+@keyframes boot-hide {
+  from, to { visibility: hidden; }
+}
+
+@keyframes boot-blink {
+  50% { opacity: 0.35; }
+}
+
+@keyframes boot-lit {
+  to { color: var(--console-fg); }
+}
+
+@keyframes boot-fill {
+  to { transform: scaleX(1); }
 }
 
 @keyframes boot-progress {
@@ -448,9 +583,9 @@
     left: 0;
     top: 0;
     z-index: -1;
-    width: 640px;
-    height: 640px;
-    margin: -320px 0 0 -320px;
+    width: 40rem;
+    height: 40rem;
+    margin: -20rem 0 0 -20rem;
     pointer-events: none;
     opacity: 0;
     transition: opacity 500ms ease;
@@ -458,7 +593,7 @@
       linear-gradient(var(--glow-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--glow-grid) 1px, transparent 1px),
       radial-gradient(closest-side, var(--glow), transparent);
-    background-size: 56px 56px, 56px 56px, 100% 100%;
+    background-size: 3.5rem 3.5rem, 3.5rem 3.5rem, 100% 100%;
     background-repeat: repeat, repeat, no-repeat;
     -webkit-mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.45) 45%, transparent);
     mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.45) 45%, transparent);
@@ -517,9 +652,9 @@
   }
 
   .cursor-ring[data-state="caret"] .cursor-ring__shape {
-    width: 9px;
-    height: 18px;
-    margin: -9px 0 0 -4px;
+    width: 0.5625rem;
+    height: 1.125rem;
+    margin: -0.5625rem 0 0 -0.25rem;
     border-color: transparent;
     border-radius: 1px;
     background-color: color-mix(in oklab, var(--console-accent) 85%, transparent);

@@ -11,6 +11,7 @@ The site is also a small case study in delivery. It is built, gated, containeris
 | Feature | Where it lives |
 | --- | --- |
 | Interactive terminal (`help`, `neofetch`, `git log`, `kubectl get skills`, `terraform plan`, …) with history and tab completion | `components/sections/Terminal.tsx`, `lib/terminal.ts` |
+| "Break my cluster" playground: a simulated Kubernetes cluster in 3D. Kill nodes, push traffic, ship a commit through CI and watch it self-heal; the terminal drives it too (`kubectl get pods`, `chaos`, `git push`, `traffic 5k`) | `components/sections/Playground.tsx`, `components/playground/`, `lib/cluster/` |
 | Live health check: real edge round-trip to `/api/health`, shown on the boot screen and the "This site" page | `components/shared/health.ts` |
 | Project cards on the home page, each opening a case study page (`/projects/<slug>`) with a generated architecture diagram and decision records (ADRs) | `components/sections/Projects.tsx`, `app/projects/[slug]/page.tsx`, `components/shared/ArchitectureDiagram.tsx` |
 | "This site" project page: a replay of the real CI jobs, build info, Lighthouse budgets, security headers | `app/projects/[slug]/page.tsx`, `components/sections/ShipPipeline.tsx` |

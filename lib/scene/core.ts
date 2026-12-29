@@ -64,7 +64,7 @@ export function parseColor(value: string): RGBA {
 
 /* ── Shapes ─────────────────────────────────────────────────────────────── */
 
-export type Tone = "accent" | "ok" | "info" | "muted";
+export type Tone = "accent" | "ok" | "info" | "muted" | "warn" | "err";
 
 export type Palette = {
   top: Paint;

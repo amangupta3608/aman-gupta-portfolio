@@ -62,7 +62,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative scroll-mt-24 overflow-clip border-t border-line py-24 sm:py-32">
+    <section id="contact" className="relative scroll-mt-24 overflow-clip border-t border-line py-16 sm:py-20">
       <div aria-hidden className="blueprint pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_60%_at_20%_40%,black,transparent)]" />
       <div className="shell relative grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-10">
         <Reveal className="lg:col-span-5">
@@ -74,20 +74,20 @@ export function Contact() {
           <h2 className="display mt-5 text-[clamp(2.75rem,6vw,5.25rem)]">
             Let&apos;s make your Fridays <span className="serif text-accent">quiet.</span>
           </h2>
-          <p className="mt-6 max-w-md text-[16px] leading-relaxed text-muted">
+          <p className="mt-6 max-w-md text-[1rem] leading-relaxed text-muted">
             Hiring for DevOps, platform, or cloud work? Open a ticket. It goes straight to my inbox.
           </p>
 
           <div className="mt-10 space-y-3">
             <div data-spotlight className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg p-2 pl-4">
-              <a href={`mailto:${profile.email}`} className="truncate font-mono text-[14px] text-fg hover:text-accent">
+              <a href={`mailto:${profile.email}`} className="truncate font-mono text-[0.875rem] text-fg hover:text-accent">
                 {profile.email}
               </a>
               <button
                 type="button"
                 onClick={copyEmail}
                 data-cursor-label="copy"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-[12px] text-muted transition-colors hover:text-fg"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-[0.75rem] text-muted transition-colors hover:text-fg"
                 aria-label="Copy email address"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-ok" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
@@ -95,11 +95,11 @@ export function Contact() {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" data-spotlight className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[14px] text-fg transition-colors hover:border-line-strong">
+              <a href={profile.githubUrl} target="_blank" rel="noopener noreferrer" data-spotlight className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[0.875rem] text-fg transition-colors hover:border-line-strong">
                 <span className="flex items-center gap-2.5"><FaGithub className="h-4 w-4" aria-hidden /> GitHub</span>
                 <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
               </a>
-              <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" data-spotlight className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[14px] text-fg transition-colors hover:border-line-strong">
+              <a href={profile.linkedinUrl} target="_blank" rel="noopener noreferrer" data-spotlight className="group flex items-center justify-between rounded-xl border border-line bg-bg px-4 py-3 text-[0.875rem] text-fg transition-colors hover:border-line-strong">
                 <span className="flex items-center gap-2.5"><FaLinkedinIn className="h-4 w-4" aria-hidden /> LinkedIn</span>
                 <ArrowUpRight className="h-4 w-4 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
               </a>
@@ -110,19 +110,19 @@ export function Contact() {
         <Reveal delay={0.08} className="lg:col-span-6 lg:col-start-7">
           <form onSubmit={handleSubmit(onSubmit)} noValidate data-spotlight className="overflow-clip rounded-2xl border border-line bg-bg shadow-[0_30px_80px_-50px_rgba(0,0,0,0.5)]">
             <div className="flex items-center justify-between border-b border-line bg-raised px-5 py-3">
-              <p className="font-mono text-[12px] text-fg">New ticket</p>
-              <p className="font-mono text-[11px] text-muted">POST /api/contact</p>
+              <p className="font-mono text-[0.75rem] text-fg">New ticket</p>
+              <p className="font-mono text-[0.6875rem] text-muted">POST /api/contact</p>
             </div>
 
             <div className="space-y-5 p-5 sm:p-6">
               <fieldset>
-                <legend className="mb-2 block text-[13px] font-medium text-fg">Topic</legend>
+                <legend className="mb-2 block text-[0.8125rem] font-medium text-fg">Topic</legend>
                 <div className="flex flex-wrap gap-2">
                   {contactTopics.map((option) => (
                     <label
                       key={option}
                       className={cn(
-                        "cursor-pointer rounded-full border px-3.5 py-1.5 text-[13px] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+                        "cursor-pointer rounded-full border px-3.5 py-1.5 text-[0.8125rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
                         topic === option ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-strong hover:text-fg",
                       )}
                     >
@@ -166,7 +166,7 @@ export function Contact() {
               </div>
 
               <div className="flex flex-col-reverse gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                <p className="min-h-5 font-mono text-[12px]" role="status" aria-live="polite">
+                <p className="min-h-5 font-mono text-[0.75rem]" role="status" aria-live="polite">
                   {outcome?.kind === "ok" ? <span className="text-ok">
                       202 Accepted · {outcome.ticket ? `ticket ${outcome.ticket} opened.` : "ticket opened."} I&apos;ll reply by email.
                     </span> : null}
@@ -185,7 +185,7 @@ export function Contact() {
                   type="submit"
                   disabled={isSubmitting}
                   data-magnetic
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[14px] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg disabled:opacity-60"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-fg px-6 text-[0.875rem] font-medium text-bg transition-colors hover:bg-accent hover:text-accent-fg disabled:opacity-60"
                 >
                   {isSubmitting ? <LoaderCircle className="spin h-4 w-4" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
                   {isSubmitting ? "Sending…" : "Open ticket"}
@@ -202,11 +202,11 @@ export function Contact() {
 function Field({ label, error, htmlFor, children }: { label: string; error?: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-2 block text-[13px] font-medium text-fg">
+      <label htmlFor={htmlFor} className="mb-2 block text-[0.8125rem] font-medium text-fg">
         {label}
       </label>
       {children}
-      {error ? <p className="mt-1.5 text-[12px] text-warn">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-[0.75rem] text-warn">{error}</p> : null}
     </div>
   );
 }

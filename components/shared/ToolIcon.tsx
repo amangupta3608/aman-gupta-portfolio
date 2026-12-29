@@ -82,6 +82,16 @@ const brands: Record<string, { color: string; light?: string; dark?: string }> =
   vault: { color: "#FFEC6E", light: "#B39B00" },
   java: { color: "#ED8B00" },
   python: { color: "#3776AB", dark: "#4B8BC8" },
+  git: { color: "#F05032" },
+  shell: { color: "#4EAA25" },
+  maven: { color: "#C71A36", dark: "#E0475F" },
+  docker: { color: "#2496ED" },
+  kubernetes: { color: "#326CE5", dark: "#5A8AF0" },
+  "spring boot": { color: "#6DB33F" },
+  fastapi: { color: "#009688", dark: "#19B3A5" },
+  postgresql: { color: "#4169E1", dark: "#6A8BEA" },
+  mysql: { color: "#4479A1", dark: "#5B97C7" },
+  mongodb: { color: "#47A248" },
 };
 
 /** CSS variables for a tool's brand colour: pair with `group-hover:text-(--brand-light) dark:group-hover:text-(--brand-dark)`. */

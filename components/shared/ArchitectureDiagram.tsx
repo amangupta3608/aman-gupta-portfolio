@@ -39,7 +39,7 @@ export function ArchitectureDiagram({
   nodes,
   edges,
   groups = [],
-  className = "h-auto w-full min-w-[560px]",
+  className = "h-auto w-full min-w-[35rem]",
 }: {
   id: string;
   title: string;

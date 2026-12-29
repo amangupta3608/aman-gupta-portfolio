@@ -119,30 +119,30 @@ export function CommandPalette() {
     >
       <div className="flex items-center gap-3 border-b border-line px-4">
         <span className="font-mono text-sm text-accent">›</span>
-        <Command.Input placeholder="Jump to a section, project, or action…" className="h-14 w-full bg-transparent text-[15px] text-fg outline-none placeholder:text-subtle" />
+        <Command.Input placeholder="Jump to a section, project, or action…" className="h-14 w-full bg-transparent text-[0.9375rem] text-fg outline-none placeholder:text-subtle" />
         <span className="kbd">esc</span>
       </div>
       <Command.List className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
         <Command.Empty className="px-3 py-8 text-center text-sm text-muted">No match. Try &ldquo;terraform&rdquo; or &ldquo;contact&rdquo;.</Command.Empty>
         {groups.map((group) => (
-          <Command.Group key={group.heading} heading={group.heading} className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3">
+          <Command.Group key={group.heading} heading={group.heading} className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[0.6875rem] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.14em] [&_[cmdk-group-heading]]:text-muted [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3">
             {group.items.map((item) => (
               <Command.Item
                 key={item.id}
                 value={`${item.label} ${item.id}`}
                 keywords={item.keywords}
                 onSelect={item.run}
-                className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] text-fg data-[selected=true]:bg-surface-2"
+                className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[0.875rem] text-fg data-[selected=true]:bg-surface-2"
               >
                 <span className="text-muted">{item.icon}</span>
                 <span className="flex-1 truncate">{item.label}</span>
-                {item.hint ? <span className="truncate font-mono text-[11px] text-subtle">{item.hint}</span> : null}
+                {item.hint ? <span className="truncate font-mono text-[0.6875rem] text-subtle">{item.hint}</span> : null}
               </Command.Item>
             ))}
           </Command.Group>
         ))}
       </Command.List>
-      <div className="flex items-center justify-between border-t border-line bg-raised px-4 py-2.5 font-mono text-[11px] text-muted">
+      <div className="flex items-center justify-between border-t border-line bg-raised px-4 py-2.5 font-mono text-[0.6875rem] text-muted">
         <span className="flex items-center gap-2">
           <span className="kbd">↑</span>
           <span className="kbd">↓</span> navigate <span className="kbd">↵</span> select

@@ -10,7 +10,7 @@ import { caseStudies, projectPath, type CaseStudy } from "@/data/portfolio";
 /** Home page section: one card per project, each opening its case study page. */
 export function Projects() {
   return (
-    <section id="work" className="shell scroll-mt-24 py-24 sm:py-32">
+    <section id="work" className="shell scroll-mt-24 py-16 sm:py-20">
       <SectionHeader
         index="03"
         label="PROJECTS"
@@ -65,7 +65,7 @@ function ProjectCard({ study }: { study: CaseStudy }) {
             {study.title}
           </Link>
         </h3>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted">{study.summary}</p>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">{study.summary}</p>
 
         <ul className="mt-5 flex flex-wrap gap-2" aria-label="Stack">
           {study.stack.map((item) => (

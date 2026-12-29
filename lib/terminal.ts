@@ -1,5 +1,6 @@
 import { caseStudies, changelog, dailyDrivers, intro, principles, profile, projectPath, stack } from "@/data/portfolio";
 import { buildInfo, since } from "@/lib/build-info";
+import * as sim from "@/lib/cluster/sim";
 
 export type Tone = "fg" | "muted" | "accent" | "ok" | "warn" | "err" | "info";
 export type Segment = { text: string; tone?: Tone; href?: string };
@@ -63,15 +64,254 @@ function contactLines(): Line[] {
   ];
 }
 
-export const commands: Record<string, { summary: string; run: (args: string[]) => Result }> = {
+type Command = { summary: string; run: (args: string[]) => Result; cluster?: boolean; usage?: string };
+
+const watch = (): Line => line(t("↓ ", "muted"), { text: "watch it in the playground", tone: "info", href: "#playground" });
+const podTone = { pending: "warn", creating: "info", running: "ok", failing: "err", terminating: "muted" } as const;
+const nodeTone = { ready: "ok", down: "err", provisioning: "warn" } as const;
+const deployment = (arg?: string) => ["deployment/web", "deploy/web", "web"].includes(arg ?? "");
+
+/** "5k", "5000", "5,000" → 5000 */
+function parseRate(value?: string) {
+  if (!value) return null;
+  const match = value.replace(/,/g, "").match(/^(\d+(?:\.\d+)?)(k)?$/i);
+  return match ? Number(match[1]) * (match[2] ? 1000 : 1) : null;
+}
+
+const cluster: Record<string, Command> = {
+  "kubectl get pods": {
+    cluster: true,
+    summary: "Pods running in the playground",
+    run: (args) => {
+      sim.advance();
+      const { pods } = sim.getState();
+      const wide = args.join(" ").replace(/\s/g, "") === "-owide";
+      const order = { web: 0, api: 1, worker: 2 };
+      const rows = [...pods].sort((a, b) => order[a.app] - order[b.app] || a.id - b.id);
+      return {
+        lines: [
+          line(t(`${pad("NAME", 21)}${pad("READY", 7)}${pad("STATUS", 19)}${pad("RESTARTS", 10)}${wide ? pad("AGE", 8) + "NODE" : "AGE"}`, "muted")),
+          ...rows.map((pod) =>
+            line(
+              t(pad(pod.name, 21)),
+              t(pad(pod.phase === "running" ? "1/1" : "0/1", 7), pod.phase === "running" ? "fg" : "muted"),
+              t(pad(sim.podStatus[pod.phase], 19), podTone[pod.phase]),
+              t(pad(String(pod.phase === "failing" ? 1 + Math.floor((sim.getState().now - pod.since) / 2) : 0), 10), "muted"),
+              t(wide ? pad(sim.age(pod.created), 8) : sim.age(pod.created), "muted"),
+              ...(wide ? [t(sim.nodeName(pod.node), "muted")] : []),
+            ),
+          ),
+        ],
+      };
+    },
+  },
+  "kubectl get nodes": {
+    cluster: true,
+    summary: "Nodes, and how full each one is",
+    run: () => {
+      sim.advance();
+      const { nodes } = sim.getState();
+      return {
+        lines: [
+          line(t(`${pad("NAME", 10)}${pad("STATUS", 14)}${pad("ROLES", 9)}${pad("AGE", 8)}PODS`, "muted")),
+          ...[...nodes]
+            .sort((a, b) => a.id - b.id)
+            .map((node) =>
+              line(
+                t(pad(node.name, 10)),
+                t(pad(sim.nodeStatus[node.state], 14), nodeTone[node.state]),
+                t(pad(node.autoscaled ? "autoscale" : "<none>", 9), "muted"),
+                t(pad(sim.age(node.created), 8), "muted"),
+                t(`${sim.podsOn(node.id).length}/${sim.PODS_PER_NODE}`),
+              ),
+            ),
+        ],
+      };
+    },
+  },
+  "kubectl get events": {
+    cluster: true,
+    summary: "What just happened",
+    run: () => {
+      sim.advance();
+      const events = sim.getState().events.slice(-12);
+      if (!events.length) return { lines: [line(t("No events yet. Try ", "muted"), t("chaos", "accent"))] };
+      return {
+        lines: [
+          line(t(`${pad("AT", 7)}MESSAGE`, "muted")),
+          ...events.map((event) => line(t(pad(sim.clockLabel(event.at), 7), "muted"), t(event.text, event.tone))),
+        ],
+      };
+    },
+  },
+  "kubectl delete node": {
+    cluster: true,
+    usage: "kubectl delete node",
+    summary: "Kill a node, e.g. kubectl delete node node-2",
+    run: (args) => {
+      const name = args[0];
+      const nodes = sim.getState().nodes;
+      if (!name) {
+        return {
+          lines: [
+            line(t("usage: kubectl delete node <name>", "warn")),
+            line(t("nodes: ", "muted"), t(nodes.filter((node) => node.state === "ready").map((node) => node.name).join("  "))),
+          ],
+        };
+      }
+      const node = nodes.find((n) => n.name === name);
+      if (!node) return { lines: [line(t(`Error from server (NotFound): nodes "${name}" not found`, "err"))] };
+      if (node.state !== "ready") return { lines: [line(t(`${name} is already ${sim.nodeStatus[node.state]}. Give it a second.`, "warn"))] };
+      const result = sim.killNode(name)!;
+      return {
+        lines: [
+          line(t(`node "${result.node}" deleted`, "ok")),
+          line(t(`${result.evicted} pod${result.evicted === 1 ? "" : "s"} evicted. The scheduler is moving them; the node comes back by itself.`, "muted")),
+          watch(),
+        ],
+      };
+    },
+  },
+  "kubectl delete pod": {
+    cluster: true,
+    usage: "kubectl delete pod",
+    summary: "Delete a pod and watch it come back",
+    run: (args) => {
+      const name = args[0];
+      if (!name) return { lines: [line(t("usage: kubectl delete pod <name>   (names from ", "warn"), t("kubectl get pods", "accent"), t(")", "warn"))] };
+      const deleted = sim.deletePod(name);
+      if (!deleted) return { lines: [line(t(`Error from server (NotFound): pods "${name}" not found`, "err"))] };
+      return { lines: [line(t(`pod "${deleted}" deleted`, "ok")), line(t("Its deployment is already starting a replacement.", "muted")), watch()] };
+    },
+  },
+  "kubectl rollout status": {
+    cluster: true,
+    usage: "kubectl rollout status",
+    summary: "How the latest deploy is going",
+    run: (args) => {
+      if (!deployment(args[0])) return { lines: [line(t("usage: kubectl rollout status deployment/web", "warn"))] };
+      sim.advance();
+      const s = sim.getState();
+      const web = s.pods.filter((pod) => pod.app === "web" && pod.phase !== "terminating");
+      const updated = web.filter((pod) => pod.version === s.version.web && pod.phase === "running").length;
+      const p = s.pipeline;
+      if (sim.pipelineFailed() && p?.stage === 3) {
+        return {
+          lines: [
+            line(t(`error: deployment "web" exceeded its progress deadline: ${p.reason}`, "err")),
+            line(t("Try ", "muted"), t("kubectl rollout undo deployment/web", "accent")),
+          ],
+        };
+      }
+      if (p && !p.done && p.stage === 3) {
+        return { lines: [line(t(`Waiting for deployment "web" rollout to finish: ${updated} of ${s.desired.web} updated replicas are available...`, "info")), watch()] };
+      }
+      if (p && !p.done) return { lines: [line(t(`pipeline ${p.commit.sha} is at ${sim.STAGES[p.stage]}. The rollout starts after build.`, "muted"))] };
+      return { lines: [line(t(`deployment "web" successfully rolled out (v${s.version.web})`, "ok"))] };
+    },
+  },
+  "kubectl rollout undo": {
+    cluster: true,
+    usage: "kubectl rollout undo",
+    summary: "Roll back a failed deploy",
+    run: (args) => {
+      if (!deployment(args[0])) return { lines: [line(t("usage: kubectl rollout undo deployment/web", "warn"))] };
+      const p = sim.getState().pipeline;
+      if (sim.pipelineFailed() && p?.stage === 3) {
+        sim.rollback();
+        return { lines: [line(t("deployment.apps/web rolled back", "ok"), t(` to v${sim.getState().version.web}`, "muted")), watch()] };
+      }
+      return {
+        lines: [line(t(`deployment.apps/web skipped rollback (current template already matches revision ${sim.getState().version.web})`, "muted"))],
+      };
+    },
+  },
+  chaos: {
+    cluster: true,
+    summary: "Kill a random node",
+    run: () => {
+      const result = sim.chaos();
+      if (!result) return { lines: [line(t("chaos monkey found nothing left to break. Give it a second.", "warn"))] };
+      return {
+        lines: [
+          line(t("chaos monkey terminated ", "err"), t(result.node), t(` (${result.evicted} pod${result.evicted === 1 ? "" : "s"} evicted)`, "muted")),
+          watch(),
+        ],
+      };
+    },
+  },
+  "git push": {
+    cluster: true,
+    summary: "Ship a commit through the pipeline",
+    run: () => {
+      const before = sim.getState().pipeline?.commit.sha ?? "3f9c2d1";
+      const commit = sim.push();
+      if (!commit) return { lines: [line(t(" ! [rejected]        main -> main (a pipeline is already running)", "err"))] };
+      return {
+        lines: [
+          line(t("Enumerating objects: 7, done.", "muted")),
+          line(t(`To github.com:${profile.handle}/cluster.git`, "muted")),
+          line(t(`   ${before}..${commit.sha}  main -> main`)),
+          line(t("pipeline started: ", "ok"), t(commit.message, "muted")),
+          watch(),
+        ],
+      };
+    },
+  },
+  traffic: {
+    cluster: true,
+    usage: "traffic <req/s>",
+    summary: "Set the load, e.g. traffic 5k",
+    run: (args) => {
+      sim.advance();
+      const current = sim.stats();
+      if (!args[0]) {
+        return {
+          lines: [
+            line(t(`${sim.compact(current.traffic)} req/s`, "accent"), t(` (${(current.errorRate * 100).toFixed(1)}% failing). Set it with `, "muted"), t("traffic 5k", "fg")),
+          ],
+        };
+      }
+      const rate = parseRate(args[0]);
+      if (rate === null) return { lines: [line(t("usage: traffic <req/s>, e.g. traffic 5k", "warn"))] };
+      const set = sim.setTraffic(rate);
+      return {
+        lines: [
+          line(t(`traffic → ${sim.compact(set)} req/s`, "ok"), t(rate !== set ? ` (range ${sim.compact(sim.TRAFFIC.min)}–${sim.compact(sim.TRAFFIC.max)})` : ". The autoscaler is on it.", "muted")),
+          watch(),
+        ],
+      };
+    },
+  },
+  kubectl: {
+    summary: "",
+    run: (args) => ({
+      lines: [
+        line(t(`error: unknown command "${args.join(" ")}" for "kubectl"`, "err")),
+        line(t("Try ", "muted"), t("kubectl get pods", "accent"), t(", ", "muted"), t("kubectl get nodes", "accent"), t(" or ", "muted"), t("help", "accent")),
+      ],
+    }),
+  },
+  git: {
+    summary: "",
+    run: () => ({ lines: [line(t("On branch main. Your branch is up to date with 'origin/main'.")), line(t("nothing to commit, working tree clean", "muted"))] }),
+  },
+};
+
+export const commands: Record<string, Command> = {
   help: {
     summary: "List available commands",
     run: () => ({
       lines: [
         line(t("Available commands", "muted")),
         ...Object.entries(commands)
-          .filter(([name]) => !hidden.has(name))
-          .map(([name, command]) => line(t(pad(name, 16), "accent"), t(command.summary, "muted"))),
+          .filter(([name, command]) => !hidden.has(name) && !command.cluster)
+          .map(([name, command]) => line(t(pad(name, 20), "accent"), t(command.summary, "muted"))),
+        blank,
+        line(t("The playground cluster ", "muted"), { text: "↓", tone: "info", href: "#playground" }),
+        ...Object.entries(commands)
+          .filter(([name, command]) => !hidden.has(name) && command.cluster)
+          .map(([name, command]) => line(t(pad(command.usage ?? name, 24), "accent"), t(command.summary, "muted"))),
         blank,
         line(t("Tip: ", "muted"), t("Tab", "fg"), t(" completes, ", "muted"), t("↑ ↓", "fg"), t(" walk history.", "muted")),
       ],
@@ -242,6 +482,8 @@ export const commands: Record<string, { summary: string; run: (args: string[]) =
   },
   clear: { summary: "Clear the screen", run: () => ({ lines: [], effect: { type: "clear" } }) },
 
+  ...cluster,
+
   // Hidden extras
   pwd: { summary: "", run: () => ({ lines: [line(t(`/home/${profile.handle}`))] }) },
   date: { summary: "", run: () => ({ lines: [line(t(new Date().toString()))] }) },
@@ -260,13 +502,17 @@ export const commands: Record<string, { summary: string; run: (args: string[]) =
   rm: { summary: "", run: () => ({ lines: [line(t("rm: refusing to remove production. Nice try.", "err"))] }) },
 };
 
-const hidden = new Set(["pwd", "date", "echo", "exit", "sudo", "rm", "terraform apply"]);
+const hidden = new Set(["pwd", "date", "echo", "exit", "sudo", "rm", "terraform apply", "kubectl", "git"]);
 
 const aliases: Record<string, string> = {
   about: "cat README.md",
   experience: "git log",
   skills: "kubectl get skills",
-  "kubectl get pods": "kubectl get skills",
+  "kubectl get po": "kubectl get pods",
+  "kubectl get no": "kubectl get nodes",
+  "kubectl get ev": "kubectl get events",
+  "k get pods": "kubectl get pods",
+  "k get nodes": "kubectl get nodes",
   "ssh aman": "contact",
   cls: "clear",
   "?": "help",
@@ -294,8 +540,11 @@ export function run(rawInput: string): Result {
   return commands[name].run(args);
 }
 
-export const completions = [
+const completions = [
   ...Object.keys(commands).filter((name) => !hidden.has(name)),
+  "kubectl get pods -o wide",
+  "kubectl rollout status deployment/web",
+  "kubectl rollout undo deployment/web",
   "cat README.md",
   "cat skills.yaml",
   "cat contact.txt",
@@ -308,7 +557,12 @@ export const completions = [
 export function complete(partial: string) {
   const value = partial.toLowerCase();
   if (!value) return null;
-  const matches = completions.filter((candidate) => candidate.startsWith(value));
+  // Node and pod names come from the live cluster.
+  const live = [
+    ...sim.getState().nodes.map((node) => `kubectl delete node ${node.name}`),
+    ...sim.getState().pods.map((pod) => `kubectl delete pod ${pod.name}`),
+  ];
+  const matches = [...completions, ...live].filter((candidate) => candidate.startsWith(value));
   if (matches.length === 0) return null;
   if (matches.length === 1) return matches[0];
   // Longest common prefix.
@@ -319,4 +573,4 @@ export function complete(partial: string) {
   return prefix.length > value.length ? prefix : null;
 }
 
-export const suggestions = ["help", "neofetch", "git log", "kubectl get skills", "terraform plan", "projects"];
+export const suggestions = ["help", "neofetch", "git log", "kubectl get skills", "terraform plan", "chaos"];

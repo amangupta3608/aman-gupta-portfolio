@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 type Api = { setActive(active: boolean): void; reset(): void; rotate(delta: number): void; dispose(): void };
 
 const button =
-  "inline-flex h-7 items-center gap-1.5 rounded-md border border-console-line bg-console-raised/90 px-2 font-mono text-[11px] text-console-muted transition-colors hover:border-white/20 hover:text-console-fg";
+  "inline-flex h-7 items-center gap-1.5 rounded-md border border-console-line bg-console-raised/90 px-2 font-mono text-[0.6875rem] text-console-muted transition-colors hover:border-white/20 hover:text-console-fg";
 
 /**
  * A project's architecture: `children` is the flat SVG diagram, rendered on the server. On a desktop
@@ -72,7 +72,7 @@ export function ArchitectureView({
         <div className="absolute -right-1 -top-1 flex items-center gap-1.5 sm:-right-3 sm:-top-3">
           {show3d ? (
             <>
-              <span className="mr-1 hidden font-mono text-[11px] text-console-muted md:inline">drag to rotate</span>
+              <span className="mr-1 hidden font-mono text-[0.6875rem] text-console-muted md:inline">drag to rotate</span>
               <button type="button" className={button} onClick={() => api.current?.rotate(Math.PI / 4)} aria-label="Rotate the model left">
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden />
               </button>

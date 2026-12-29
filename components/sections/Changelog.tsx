@@ -15,7 +15,7 @@ const typeStyle: Record<ChangelogEntry["changes"][number]["type"], string> = {
 
 export function Changelog() {
   return (
-    <section id="experience" className="scroll-mt-24 border-t border-line bg-raised/50 py-24 sm:py-32">
+    <section id="experience" className="scroll-mt-24 border-t border-line bg-raised/50 py-16 sm:py-20">
       <div className="shell">
         <SectionHeader
           index="02"
@@ -29,14 +29,14 @@ export function Changelog() {
         />
 
         <ol className="relative">
-          <span aria-hidden className="absolute bottom-0 left-[7px] top-2 w-px bg-gradient-to-b from-accent via-line-strong to-transparent lg:left-[calc(25%+7px)]" />
+          <span aria-hidden className="absolute bottom-0 left-[0.4375rem] top-2 w-px bg-gradient-to-b from-accent via-line-strong to-transparent lg:left-[calc(25%+7px)]" />
           {changelog.map((entry, index) => (
             <Reveal as="li" key={entry.version} delay={index * 0.08} className="relative grid gap-4 pb-14 pl-8 last:pb-0 lg:grid-cols-4 lg:gap-10 lg:pl-0">
               <div className="lg:pr-10 lg:text-right">
                 <p className="font-mono text-sm text-fg">{entry.version}</p>
                 <p className="mt-1 font-mono text-xs text-muted">{entry.period}</p>
                 {entry.current ? (
-                  <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-ok/30 bg-ok/[0.07] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ok">
+                  <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-ok/30 bg-ok/[0.07] px-2.5 py-1 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-ok">
                     <span className="live-dot h-1.5 w-1.5" aria-hidden /> HEAD
                   </span>
                 ) : null}
@@ -45,7 +45,7 @@ export function Changelog() {
               <span
                 aria-hidden
                 className={cn(
-                  "absolute left-0 top-1 flex h-[15px] w-[15px] items-center justify-center rounded-full border-2 bg-bg lg:left-[25%]",
+                  "absolute left-0 top-1 flex h-[0.9375rem] w-[0.9375rem] items-center justify-center rounded-full border-2 bg-bg lg:left-[25%]",
                   entry.current ? "border-accent" : "border-line-strong",
                 )}
               >
@@ -60,8 +60,8 @@ export function Changelog() {
                     <GitCommitHorizontal className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden />
                   )}
                   <div>
-                    <h3 className="text-2xl font-medium leading-tight tracking-tight text-fg sm:text-[28px]">{entry.title}</h3>
-                    <p className="mt-2 text-[15px] text-muted">
+                    <h3 className="text-2xl font-medium leading-tight tracking-tight text-fg sm:text-[1.75rem]">{entry.title}</h3>
+                    <p className="mt-2 text-[0.9375rem] text-muted">
                       <span className="text-fg">{entry.org}</span>
                       {entry.context ? <> · {entry.context}</> : null} · {entry.location}
                     </p>
@@ -112,10 +112,10 @@ function ChangeList({ changes, className }: { changes: Change[]; className?: str
     <ul className={cn("space-y-3", className)}>
       {changes.map((change) => (
         <li key={change.text} className="grid grid-cols-[3.25rem_1fr] items-baseline gap-3">
-          <span className={cn("rounded border px-1.5 py-0.5 text-center font-mono text-[10px] uppercase", typeStyle[change.type])}>
+          <span className={cn("rounded border px-1.5 py-0.5 text-center font-mono text-[0.625rem] uppercase", typeStyle[change.type])}>
             {change.type}
           </span>
-          <span className={cn("text-[15px] leading-relaxed", change.highlight ? "font-medium text-fg" : "text-fg/90")}>
+          <span className={cn("text-[0.9375rem] leading-relaxed", change.highlight ? "font-medium text-fg" : "text-fg/90")}>
             {change.short ?? change.text}
           </span>
         </li>

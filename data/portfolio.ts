@@ -32,6 +32,7 @@ export const site = {
 };
 
 export const navItems = [
+  { label: "Playground", href: "#playground", index: "00" },
   { label: "About me", href: "#about", index: "01" },
   { label: "Work Experience", href: "#experience", index: "02" },
   { label: "Projects", href: "#work", index: "03" },
@@ -422,10 +423,10 @@ export const stack: StackItem[] = [
   { name: "Linux", kind: "OS", used: "production", note: "Production debugging and operations" },
   { name: "Shell", kind: "Scripting", used: "production", note: "Glue for automation and runbooks" },
   { name: "Datadog", kind: "Observability", used: "production", note: "Tenant dashboards, monitoring lifecycle" },
+  { name: "Python", kind: "Language", used: "production", note: "FastAPI services, automation" },
   { name: "Maven", kind: "Build", used: "toolkit", note: "Java build and packaging" },
   { name: "Docker", kind: "Containers", used: "toolkit", note: "Images and container workflows" },
   { name: "Kubernetes", kind: "Orchestration", used: "toolkit", note: "Container orchestration" },
-  { name: "Python", kind: "Language", used: "projects", note: "FastAPI services, automation" },
   { name: "Java", kind: "Language", used: "projects", note: "Spring Boot microservices" },
   { name: "Spring Boot", kind: "Backend", used: "projects", note: "REST APIs, microservices" },
   { name: "FastAPI", kind: "Backend", used: "projects", note: "Typed Python APIs" },

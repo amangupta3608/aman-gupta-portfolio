@@ -29,7 +29,14 @@ const palette: Palette = {
   plate: "--console-iso-plate",
   grid: "--console-iso-grid",
   arc: "--console-accent",
-  tones: { accent: "--console-accent", ok: "--console-ok", info: "--console-info", muted: "--console-muted" },
+  tones: {
+    accent: "--console-accent",
+    ok: "--console-ok",
+    info: "--console-info",
+    muted: "--console-muted",
+    warn: "--console-warn",
+    err: "--console-err",
+  },
 };
 const TONE: Record<NonNullable<ArchNode["tone"]>, Tone> = { edge: "info", core: "accent", data: "ok", ext: "muted" };
 const HEIGHT: Record<NonNullable<ArchNode["tone"]>, number> = { edge: 0.32, core: 0.44, data: 0.58, ext: 0.26 };
@@ -39,8 +46,8 @@ const BASE: View = { yaw: 0.4, pitch: 0.58 };
 const PITCH = [0.25, 1.2] as const;
 const PACKET = 0.09;
 const SPEED = 0.9;
-// Room for the HTML labels around the projected scene, in CSS pixels.
-const PAD = { x: 20, top: 46, bottom: 14 };
+// Room for the HTML labels around the projected scene, in rem (the labels are sized in rem).
+const PAD_REM = { x: 1.25, top: 2.875, bottom: 0.875 };
 
 const LABEL = "pointer-events-none absolute left-0 top-0 whitespace-nowrap will-change-transform";
 
@@ -102,6 +109,7 @@ export function mountDiagram(host: HTMLElement, data: DiagramData, { onFirstFram
     const maxX = Math.max(...ps.map((p) => p.x));
     const minY = Math.min(...ps.map((p) => p.y));
     const maxY = Math.max(...ps.map((p) => p.y));
+    const PAD = { x: PAD_REM.x * rem, top: PAD_REM.top * rem, bottom: PAD_REM.bottom * rem };
     const scale = Math.min((width - PAD.x * 2) / (maxX - minX), (height - PAD.top - PAD.bottom) / (maxY - minY));
     // Centre between the paddings: the label room sits above the scene.
     const cx = (minX + maxX) / 2;
@@ -109,7 +117,10 @@ export function mountDiagram(host: HTMLElement, data: DiagramData, { onFirstFram
     return { scale, cx, cy };
   };
 
-  const stage = createStage(host, () => undefined);
+  let rem = 16;
+  const stage = createStage(host, () => {
+    rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  });
   const applyFrame = () => {
     const { width, height } = stage.size;
     if (!width || !perUnit) return;
@@ -196,8 +207,8 @@ export function mountDiagram(host: HTMLElement, data: DiagramData, { onFirstFram
       return [top[0], top[1] + 0.04, top[2]] as Vec3;
     },
     el: makeLabel(
-      `<div class="font-sans text-[12.5px] font-medium leading-tight text-console-fg">${esc(node.label)}</div>${
-        node.sub ? `<div class="mt-0.5 font-mono text-[10px] leading-tight text-console-muted">${esc(node.sub)}</div>` : ""
+      `<div class="font-sans text-[0.78125rem] font-medium leading-tight text-console-fg">${esc(node.label)}</div>${
+        node.sub ? `<div class="mt-0.5 font-mono text-[0.625rem] leading-tight text-console-muted">${esc(node.sub)}</div>` : ""
       }`,
       "rounded-md border border-console-line bg-console/85 px-2 py-1 text-center shadow-[0_6px_20px_-8px_rgba(0,0,0,0.8)]",
     ),
@@ -208,12 +219,12 @@ export function mountDiagram(host: HTMLElement, data: DiagramData, { onFirstFram
     .map(({ edge, arc }) => ({
       // On the floor between the two services, clear of their labels above the blocks.
       at: () => [(arc.from[0] + arc.to[0]) / 2, 0.02, (arc.from[2] + arc.to[2]) / 2] as Vec3,
-      el: makeLabel(esc(edge.label!), "rounded border border-console-line bg-console px-1.5 py-px font-mono text-[10px] text-console-muted"),
+      el: makeLabel(esc(edge.label!), "rounded border border-console-line bg-console px-1.5 py-px font-mono text-[0.625rem] text-console-muted"),
       anchor: "translate(-50%, -50%)",
     }));
   const groupLabels = groupPlates.map(({ group, box }) => ({
     at: () => [box.x - box.w / 2 + 0.08, (box.y ?? 0) + box.h, box.z + box.d / 2 - 0.08] as Vec3,
-    el: makeLabel(esc(group.label), "font-mono text-[10px] tracking-wide text-console-muted"),
+    el: makeLabel(esc(group.label), "font-mono text-[0.625rem] tracking-wide text-console-muted"),
     anchor: "translate(4px, -120%)",
   }));
   const labels = [...groupLabels, ...edgeLabels, ...nodeLabels];

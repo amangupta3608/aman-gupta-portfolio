@@ -16,8 +16,11 @@ import * as React from "react";
  */
 
 const QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
-const GRID = 56; // must match .blueprint background-size
-const GLOW_RADIUS = 320; // half of .cursor-glow size
+// In rem, to match .blueprint's background-size and half the .cursor-glow size. Read in px on resize.
+const GRID_REM = 3.5;
+const GLOW_RADIUS_REM = 20;
+let GRID = 56;
+let GLOW_RADIUS = 320;
 
 const subscribe = (onChange: () => void) => {
   const mq = window.matchMedia(QUERY);
@@ -66,6 +69,9 @@ export function CursorFX() {
     // Line the page's .blueprint grids up with the document so the glow's grid overlays them exactly.
     const blueprints = () => Array.from(document.querySelectorAll<HTMLElement>(".blueprint"));
     const alignBlueprints = () => {
+      const rem = parseFloat(getComputedStyle(root).fontSize) || 16;
+      GRID = GRID_REM * rem;
+      GLOW_RADIUS = GLOW_RADIUS_REM * rem;
       for (const el of blueprints()) {
         const rect = el.getBoundingClientRect();
         el.style.backgroundPosition = `${-mod(rect.left + window.scrollX, GRID) - 1}px ${-mod(rect.top + window.scrollY, GRID) - 1}px`;
