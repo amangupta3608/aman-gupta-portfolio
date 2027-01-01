@@ -11,7 +11,7 @@
     "check": "npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.29",
+    "@hookform/resolvers": "^7.0.37",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "lucide-react": "^1.96.0",
